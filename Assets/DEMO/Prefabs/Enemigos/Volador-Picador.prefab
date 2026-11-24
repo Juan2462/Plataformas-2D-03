@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &632374199104027051
+--- !u!1 &256619122021631622
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,11 +8,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1904382867989257860}
-  - component: {fileID: 6271929170163654642}
-  - component: {fileID: 6037301699217329131}
-  - component: {fileID: 777843808905578038}
-  - component: {fileID: 2720167861772960845}
+  - component: {fileID: 8356374839264610089}
+  - component: {fileID: 1017077904737029508}
+  - component: {fileID: 8750678076696870673}
+  - component: {fileID: 7259643265407143400}
+  - component: {fileID: 5913346201901394030}
+  - component: {fileID: 5324655951111862201}
   m_Layer: 9
   m_Name: Volador-Picador
   m_TagString: Untagged
@@ -20,13 +21,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1904382867989257860
+--- !u!4 &8356374839264610089
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 632374199104027051}
+  m_GameObject: {fileID: 256619122021631622}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -35,14 +36,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &6271929170163654642
+--- !u!212 &1017077904737029508
 SpriteRenderer:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 632374199104027051}
+  m_GameObject: {fileID: 256619122021631622}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -94,14 +95,14 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!50 &6037301699217329131
+--- !u!50 &8750678076696870673
 Rigidbody2D:
   serializedVersion: 5
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 632374199104027051}
+  m_GameObject: {fileID: 256619122021631622}
   m_BodyType: 0
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
@@ -121,13 +122,13 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!70 &777843808905578038
+--- !u!70 &7259643265407143400
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 632374199104027051}
+  m_GameObject: {fileID: 256619122021631622}
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
@@ -158,16 +159,28 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 0.8, y: 0.85}
   m_Direction: 0
---- !u!114 &2720167861772960845
+--- !u!114 &5913346201901394030
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 632374199104027051}
+  m_GameObject: {fileID: 256619122021631622}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 615fd80d4f7b49d2999ea7f6de495393, type: 3}
+  m_Script: {fileID: 11500000, guid: 95b97391615057843b191e94192a117e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MaquinaEstadosEnemigo2D
+--- !u!114 &5324655951111862201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256619122021631622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e745a817769bf548a5857c1d5c46dc9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoVoladorPrototipo2D
   rangoDeteccion: 8
