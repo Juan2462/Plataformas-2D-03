@@ -68,6 +68,13 @@ public class CombateJugador2D : MonoBehaviour
     public float activeFinisher = 0.16f;
     public float recoveryFinisher = 0.32f;
 
+    [Tooltip("Si es true, Jugador2D gestiona/dispara el ataque básico; si es false, CombateJugador2D toma el control exclusivo.")]
+    public bool controlAtaqueDesdeJugador { get; set; } = true;
+
+    [Tooltip("Si es true, Jugador2D gestiona/dispara la defensa; si es false, CombateJugador2D toma el control exclusivo.")]
+    public bool controlDefensaDesdeJugador { get; set; } = true;
+
+
     [Header("Combos")]
     public PasoCombo[] comboHorizontal = new PasoCombo[]
     {

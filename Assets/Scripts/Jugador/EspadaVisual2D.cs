@@ -1,7 +1,6 @@
 using UnityEngine;
-
 /// <summary>
-/// Añade un golpe visual de la espada al golpe básico (ataque horizontal).
+/// Añade un golpe visual de la espada al golpe básico (ataque horizontal o direccional),
 /// <para>
 /// El daño lo sigue resolviendo <see cref="Jugador2D.AtacarHacia"/>: este componente solo dibuja
 /// la espada durante la ventana activa del golpe, con un barrido rápido que hace legible el alcance.
@@ -9,11 +8,15 @@ using UnityEngine;
 /// si no hay ninguno asignado, crea uno con un sprite simple para que el golpe nunca sea invisible.
 /// </para>
 /// </summary>
+
+
+
 [DisallowMultipleComponent]
 public sealed class EspadaVisual2D : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private Jugador2D jugador;
+    [SerializeField] private CombateJugador2D combate;
     [Tooltip("Sprite de la espada. Si se deja vacío se crea un sprite generado.")]
     [SerializeField] private SpriteRenderer espada;
     [SerializeField] private Sprite spriteEspada;
@@ -37,11 +40,15 @@ public sealed class EspadaVisual2D : MonoBehaviour
     private bool golpeEnCurso;
     private DireccionAtaque2D direccionGolpe = DireccionAtaque2D.Horizontal;
     private int golpesDetectados;
+    public int GolpesDetectados => golpesDetectados;
 
     private void Awake()
     {
         if (jugador == null)
             jugador = GetComponent<Jugador2D>();
+        if (combate == null)
+            combate = GetComponent<CombateJugador2D>();
+
         AsegurarEspada();
         Ocultar();
     }
@@ -51,7 +58,6 @@ public sealed class EspadaVisual2D : MonoBehaviour
         if (espada != null)
             return;
 
-        // Reutiliza la referencia del Jugador2D si ya existe en la escena.
         if (jugador != null && jugador.espadaVisual != null &&
             jugador.espadaVisual.TryGetComponent(out SpriteRenderer existente))
         {
@@ -63,18 +69,15 @@ public sealed class EspadaVisual2D : MonoBehaviour
         objeto.transform.SetParent(transform, false);
         espada = objeto.AddComponent<SpriteRenderer>();
         espada.sprite = spriteEspada != null ? spriteEspada : CrearSpriteEspada();
-        espada.sortingLayerID = GetComponent<SpriteRenderer>() != null
-            ? GetComponent<SpriteRenderer>().sortingLayerID
-            : 0;
-        espada.sortingOrder = (GetComponent<SpriteRenderer>() != null
-            ? GetComponent<SpriteRenderer>().sortingOrder
-            : 0) + ordenRelativo;
 
-        if (jugador != null)
+        SpriteRenderer srJugador = GetComponent<SpriteRenderer>();
+        espada.sortingLayerID = srJugador != null ? srJugador.sortingLayerID : 0;
+        espada.sortingOrder = (srJugador != null ? srJugador.sortingOrder : 0) + ordenRelativo;
+
+        if (jugador != null && jugador.espadaVisual == null)
             jugador.espadaVisual = objeto;
     }
 
-    /// <summary>Crea un sprite de espada (hoja + guarda + mango) sin depender de assets.</summary>
     private Sprite CrearSpriteEspada()
     {
         const int ancho = 32;
@@ -97,7 +100,6 @@ public sealed class EspadaVisual2D : MonoBehaviour
             {
                 Color32 c = new Color32(0, 0, 0, 0);
 
-                // Mango (izquierda), guarda (centro) y hoja (derecha), con punta afilada.
                 if (x < 8)
                     c = mango;
                 else if (x < 10)
@@ -116,22 +118,39 @@ public sealed class EspadaVisual2D : MonoBehaviour
         }
 
         textura.SetPixels32(pixeles);
-        textura.Apply(false, true);
-        return Sprite.Create(textura, new Rect(0, 0, ancho, alto), new Vector2(0.05f, 0.5f), 32f);
+        textura.Apply(false, false);
+        return Sprite.Create(textura, new Rect(0, 0, ancho, alto), new Vector2(0.05f, 0.5f), 16f);
+    }
+
+    private bool EstaGolpeando()
+    {
+        if (combate != null)
+            return combate.FaseActual == CombateJugador2D.FaseAtaque.Active;
+
+        if (jugador == null || jugador.espadaVisual == null)
+            return false;
+
+        return jugador.espadaVisual.activeSelf;
+    }
+
+    private DireccionAtaque2D ObtenerDireccionActual()
+    {
+        if (combate != null && combate.EstaAtacando)
+            return combate.UltimaDireccionAtaque;
+        return jugador != null ? jugador.UltimaDireccionAtaque : DireccionAtaque2D.Horizontal;
     }
 
     private void Update()
     {
-        if (jugador == null || espada == null)
+        if (espada == null)
             return;
 
-        // Golpe básico: ventana desde el clic hasta que el ataque deja de estar activo.
-        bool atacando = jugador.EstaEnGolpeBasico;
+        bool atacando = EstaGolpeando();
         if (atacando && !golpeEnCurso)
         {
             golpeEnCurso = true;
             inicioGolpe = Time.time;
-            direccionGolpe = jugador.UltimaDireccionAtaque;
+            direccionGolpe = ObtenerDireccionActual();
             golpesDetectados++;
             Mostrar();
         }
@@ -158,10 +177,12 @@ public sealed class EspadaVisual2D : MonoBehaviour
             case DireccionAtaque2D.Arriba:
                 espada.transform.localPosition = new Vector3(0f, baseX, 0f);
                 espada.transform.localRotation = Quaternion.Euler(0f, 0f, 90f + Mathf.Lerp(-20f, 20f, t));
+                espada.transform.localScale = new Vector3(longitud, grosor * 4f, 1f);
                 break;
             case DireccionAtaque2D.Abajo:
                 espada.transform.localPosition = new Vector3(0f, -baseX, 0f);
                 espada.transform.localRotation = Quaternion.Euler(0f, 0f, -90f + Mathf.Lerp(20f, -20f, t));
+                espada.transform.localScale = new Vector3(longitud, grosor * 4f, 1f);
                 break;
             default:
                 espada.transform.localPosition = new Vector3(dir * baseX, 0.02f, 0f);
@@ -171,10 +192,6 @@ public sealed class EspadaVisual2D : MonoBehaviour
                 break;
         }
 
-        if (direccionGolpe != DireccionAtaque2D.Horizontal)
-            espada.transform.localScale = new Vector3(longitud, grosor * 4f, 1f);
-
-        // Desvanecido al final del barrido.
         Color c = espada.color;
         c.a = 1f - Mathf.SmoothStep(0.65f, 1f, t);
         espada.color = c;

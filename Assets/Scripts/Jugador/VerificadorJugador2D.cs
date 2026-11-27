@@ -23,6 +23,7 @@ public sealed class VerificadorJugador2D : MonoBehaviour
         Comprobar();
     }
 
+   
     /// <summary>Ejecuta la comprobación sin necesidad de entrar en Play Mode.</summary>
     public void Comprobar()
     {
