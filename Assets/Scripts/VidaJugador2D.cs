@@ -23,6 +23,10 @@ public class VidaJugador2D : MonoBehaviour
     private Rigidbody2D rb;
     private FeedbackImpacto2D feedbackImpacto;
 
+    
+   
+
+
     private void Awake()
     {
         VidaActual = Mathf.Max(1, vidaMaxima);

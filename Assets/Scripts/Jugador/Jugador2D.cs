@@ -12,8 +12,14 @@ public enum DireccionAtaque2D
 /// <summary>
 /// Controlador principal del jugador (Sira).
 /// Salto unificado (buffer + coyote), habilidades centralizadas,
-/// wall jump mejorado, dash, combate direccional y descarga de presión.
+/// wall jump, dash, combate direccional y descarga de presión.
 /// Compatible con Unity 6 (Rigidbody2D.linearVelocity).
+///
+/// Cambios integrados:
+/// - Input de descarga: abajo + dash (no roba el dash aéreo).
+/// - Parámetros de Animator alineados con Player AC (xVelocity, yVelocity, inAir...).
+/// - Cache de parámetros y de SetFloat/SetBool.
+/// - Capas de impacto de descarga y gizmo de radio.
 /// </summary>
 public class Jugador2D : MonoBehaviour
 {
@@ -72,6 +78,8 @@ public class Jugador2D : MonoBehaviour
     [Min(0.5f)] public float radioImpactoDescarga = 2.4f;
     [Min(1)] public int danioDescarga = 2;
     [Min(0f)] public float fuerzaRetrocesoDescarga = 8f;
+    [SerializeField] private LayerMask capasImpactoDescarga;
+    [SerializeField] private float umbralInputAbajoDescarga = 0.5f;
 
     [Header("Salud")]
     [SerializeField] private int saludMaxima = 5;
@@ -135,6 +143,19 @@ public class Jugador2D : MonoBehaviour
     private bool dialogoActivo;
     private Vector3 posicionOriginalZonaDefensa;
 
+    // --- Cache animación ---
+    private HashSet<string> parametrosAnimator;
+    private float ultimoXVelocity = float.MinValue;
+    private float ultimoYVelocity = float.MinValue;
+    private bool ultimoInAir;
+    private bool ultimoMove;
+    private bool ultimoIdle;
+    private bool ultimoWallSlide;
+    private bool ultimoWallGrab;
+    private bool ultimoLand;
+    private bool ultimoGroundPounding;
+    private bool estabaEnSueloElFrameAnterior = true;
+
     // =========================================================
     // Ciclo de vida
     // =========================================================
@@ -157,6 +178,18 @@ public class Jugador2D : MonoBehaviour
             if (defaultLayer >= 0) mascara |= 1 << defaultLayer;
             if (enemyLayer >= 0) mascara |= 1 << enemyLayer;
             capaObstaculosRebotables = mascara;
+        }
+
+        if (capasImpactoDescarga.value == 0)
+        {
+            int mascara = 0;
+            int groundLayer = LayerMask.NameToLayer("Ground");
+            int defaultLayer = LayerMask.NameToLayer("Default");
+            int enemyLayer = LayerMask.NameToLayer("Enemy");
+            if (groundLayer >= 0) mascara |= 1 << groundLayer;
+            if (defaultLayer >= 0) mascara |= 1 << defaultLayer;
+            if (enemyLayer >= 0) mascara |= 1 << enemyLayer;
+            capasImpactoDescarga = mascara;
         }
 
         if (rb == null)
@@ -251,24 +284,30 @@ public class Jugador2D : MonoBehaviour
 
     private void Update()
     {
-        if (movimiento == null)
+        if (rb == null || movimiento == null)
             return;
 
         if (dialogoActivo)
         {
             entradaMovimiento = Vector2.zero;
             EstaDefendiendose = false;
-            EstaEnDescargaPresion = false;
+            dashSolicitado = false;
+            if (EstaEnDescargaPresion)
+                CancelarDescargaPresion();
             InterfazJuego2D.MostrarIndicacionInteraccion(null);
             return;
         }
 
+        // Focus / concentración: no mover, defender ni iniciar descarga mientras canaliza
         ResonanciaJugador2D compResonancia = GetComponent<ResonanciaJugador2D>();
         if (compResonancia != null && compResonancia.EstaConcentrandose)
         {
             entradaMovimiento = Vector2.zero;
             EstaDefendiendose = false;
-            EstaEnDescargaPresion = false;
+            dashSolicitado = false;
+            if (EstaEnDescargaPresion)
+                CancelarDescargaPresion();
+            ActualizarAnimacion();
             return;
         }
 
@@ -301,9 +340,20 @@ public class Jugador2D : MonoBehaviour
         if (salto.WasReleasedThisFrame() && rb.linearVelocity.y > 0f && !EstaEnDash && !EstaEnDescargaPresion)
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * corteSalto);
 
-        // Descarga de presión: ataque + defensa, o solo dash
-        if (DescargaPresionDesbloqueada && !EstaEnElSuelo() &&
-            (dash.WasPressedThisFrame() || (ataque.WasPressedThisFrame() && defensa != null && defensa.IsPressed())))
+        // Descarga de presión: en el aire + abajo + Dash
+        // (alternativa: abajo + ataque mientras mantienes defensa)
+        bool quiereAbajo = entradaMovimiento.y < -umbralInputAbajoDescarga;
+        bool pedirDescarga =
+            DescargaPresionDesbloqueada &&
+            !EstaEnElSuelo() &&
+            !EstaEnDash &&
+            !EstaEnDescargaPresion &&
+            (
+                (dash.WasPressedThisFrame() && quiereAbajo) ||
+                (ataque.WasPressedThisFrame() && defensa != null && defensa.IsPressed() && quiereAbajo)
+            );
+
+        if (pedirDescarga)
         {
             IniciarDescargaPresion();
         }
@@ -312,7 +362,8 @@ public class Jugador2D : MonoBehaviour
             dashSolicitado = true;
         }
 
-        if (ataque.WasPressedThisFrame())
+        // Ataque normal (no el mismo frame de descarga con ataque+defensa)
+        if (ataque.WasPressedThisFrame() && !pedirDescarga)
             Atacar();
 
         if (interaccion.WasPressedThisFrame())
@@ -525,14 +576,24 @@ public class Jugador2D : MonoBehaviour
             InicializarHabilidades();
 
         bool desbloqueada = habilidades != null && habilidades.Desbloquear(habilidad);
-        if (desbloqueada && habilidad == HabilidadExploracion2D.Dash)
-            Debug.Log("Habilidad desbloqueada: Dash.", this);
+        if (desbloqueada)
+        {
+            if (habilidad == HabilidadExploracion2D.Dash)
+                Debug.Log("Habilidad desbloqueada: Dash.", this);
+            else if (habilidad == HabilidadExploracion2D.DescargaPresion)
+                Debug.Log("Habilidad desbloqueada: Descarga de Presión.", this);
+        }
         return desbloqueada;
     }
 
     public bool DesbloquearDash()
     {
         return DesbloquearHabilidad(HabilidadExploracion2D.Dash);
+    }
+
+    public bool DesbloquearDescargaPresion()
+    {
+        return DesbloquearHabilidad(HabilidadExploracion2D.DescargaPresion);
     }
 
     // =========================================================
@@ -555,7 +616,7 @@ public class Jugador2D : MonoBehaviour
 
     public void AtacarHacia(DireccionAtaque2D direccion)
     {
-        if (EstaDefendiendose || EstaEnDash || Time.time < ataqueDisponibleDesde)
+        if (EstaDefendiendose || EstaEnDash || EstaEnDescargaPresion || Time.time < ataqueDisponibleDesde)
             return;
 
         UltimaDireccionAtaque = direccion;
@@ -672,9 +733,14 @@ public class Jugador2D : MonoBehaviour
         puedeSaltarCoyote = false;
     }
 
+    // =========================================================
+    // Descarga de presión
+    // =========================================================
+
     public bool IniciarDescargaPresion()
     {
-        if (!DescargaPresionDesbloqueada || EstaEnElSuelo() || EstaEnDash || EstaEnDescargaPresion || dialogoActivo)
+        if (!DescargaPresionDesbloqueada || EstaEnElSuelo() || EstaEnDash ||
+            EstaEnDescargaPresion || dialogoActivo)
             return false;
 
         EstaEnDescargaPresion = true;
@@ -687,6 +753,10 @@ public class Jugador2D : MonoBehaviour
             rb.gravityScale = 0f;
             rb.linearVelocity = Vector2.down * velocidadDescargaPresion;
         }
+
+        if (TieneParametro("IsGroundPounding", AnimatorControllerParameterType.Bool))
+            animator.SetBool("IsGroundPounding", true);
+
         return true;
     }
 
@@ -696,23 +766,54 @@ public class Jugador2D : MonoBehaviour
             return;
 
         EstaEnDescargaPresion = false;
+
         if (rb != null)
         {
             rb.gravityScale = gravedadOriginal;
             rb.linearVelocity = Vector2.zero;
         }
+
+        if (TieneParametro("IsGroundPounding", AnimatorControllerParameterType.Bool))
+            animator.SetBool("IsGroundPounding", false);
+
+        if (TieneParametro("GroundPoundLand", AnimatorControllerParameterType.Trigger))
+            animator.SetTrigger("GroundPoundLand");
+
         ImpactarDescargaPresion();
+    }
+
+    /// <summary>
+    /// Corta la descarga sin onda de impacto (diálogo, concentración, teleport por peligro).
+    /// </summary>
+    public void CancelarDescargaPresion()
+    {
+        if (!EstaEnDescargaPresion)
+            return;
+
+        EstaEnDescargaPresion = false;
+
+        if (rb != null)
+            rb.gravityScale = gravedadOriginal;
+
+        if (animator != null && TieneParametro("IsGroundPounding", AnimatorControllerParameterType.Bool))
+            animator.SetBool("IsGroundPounding", false);
     }
 
     private void ImpactarDescargaPresion()
     {
         Vector2 centro = transform.position;
-        Collider2D[] impactos = Physics2D.OverlapCircleAll(centro, radioImpactoDescarga);
+        Collider2D[] impactos = capasImpactoDescarga.value != 0
+            ? Physics2D.OverlapCircleAll(centro, radioImpactoDescarga, capasImpactoDescarga)
+            : Physics2D.OverlapCircleAll(centro, radioImpactoDescarga);
+
         HashSet<Component> afectados = new HashSet<Component>();
 
         foreach (Collider2D col in impactos)
         {
             if (col == null)
+                continue;
+
+            if (col.transform == transform || col.transform.IsChildOf(transform))
                 continue;
 
             SelloSalFragil2D sello = col.GetComponentInParent<SelloSalFragil2D>();
@@ -782,7 +883,6 @@ public class Jugador2D : MonoBehaviour
         if (prefabProyectilMagico == null)
             return;
 
-        // Gasta resonancia (API actual: EstablecerResonancia)
         resonancia.EstablecerResonancia(resonancia.ResonanciaActual - costeResonanciaHechizo);
 
         Vector3 posicionSpawn = transform.position + (mirandoDerecha ? Vector3.right : Vector3.left) * 0.8f;
@@ -946,34 +1046,102 @@ public class Jugador2D : MonoBehaviour
         return Physics2D.OverlapCircle(comprobadorSuelo.position, radioSuelo, capaSuelo) != null;
     }
 
+    /// <summary>
+    /// Limpia la caché de nombres de parámetros del Animator.
+    /// Llamar si cambias <see cref="Animator.runtimeAnimatorController"/> en runtime.
+    /// </summary>
+    public void InvalidarCacheParametrosAnimator()
+    {
+        parametrosAnimator = null;
+    }
+
     private bool TieneParametro(string nombre, AnimatorControllerParameterType tipo)
     {
         if (animator == null)
             return false;
-        foreach (AnimatorControllerParameter parametro in animator.parameters)
+
+        // Si el controlador cambió, reconstruir caché
+        if (parametrosAnimator == null)
         {
-            if (parametro.name == nombre && parametro.type == tipo)
-                return true;
+            parametrosAnimator = new HashSet<string>();
+            foreach (AnimatorControllerParameter p in animator.parameters)
+                parametrosAnimator.Add(p.name + "|" + (int)p.type);
         }
-        return false;
+
+        return parametrosAnimator.Contains(nombre + "|" + (int)tipo);
+    }
+
+    private void SetFloatSiCambio(string nombre, float valor, ref float cache)
+    {
+        if (!TieneParametro(nombre, AnimatorControllerParameterType.Float))
+            return;
+
+        if (Mathf.Abs(cache - valor) < 0.001f)
+            return;
+
+        cache = valor;
+        animator.SetFloat(nombre, valor);
+    }
+
+    private void SetBoolSiCambio(string nombre, bool valor, ref bool cache)
+    {
+        if (!TieneParametro(nombre, AnimatorControllerParameterType.Bool))
+            return;
+
+        if (cache == valor)
+            return;
+
+        cache = valor;
+        animator.SetBool(nombre, valor);
     }
 
     private void ActualizarAnimacion()
     {
-        if (animator == null)
+        if (animator == null || rb == null)
             return;
 
         bool enSuelo = EstaEnElSuelo();
+        float velXAbs = Mathf.Abs(rb.linearVelocity.x);
+        float velY = rb.linearVelocity.y;
+
+        // Parámetros del Player AC (Blend Tree Jump/Fall)
+        float xVelParam = velXAbs > 0.15f ? 1f : 0f;
+        float yVelParam = velY;
+
+        bool inAir = !enSuelo;
+        bool move = enSuelo && velXAbs > 0.15f;
+        bool idle = enSuelo && velXAbs <= 0.15f;
+        bool wallSlide = estaDeslizandoseEnPared;
+        bool wallGrab = estaEnPared && !estaDeslizandoseEnPared && !enSuelo;
+        bool land = enSuelo && !estabaEnSueloElFrameAnterior;
+        estabaEnSueloElFrameAnterior = enSuelo;
+
+        SetFloatSiCambio("xVelocity", xVelParam, ref ultimoXVelocity);
+        SetFloatSiCambio("yVelocity", yVelParam, ref ultimoYVelocity);
+
+        SetBoolSiCambio("inAir", inAir, ref ultimoInAir);
+        SetBoolSiCambio("move", move, ref ultimoMove);
+        SetBoolSiCambio("idle", idle, ref ultimoIdle);
+        SetBoolSiCambio("wallSlide", wallSlide, ref ultimoWallSlide);
+        SetBoolSiCambio("wallGrab", wallGrab, ref ultimoWallGrab);
+        SetBoolSiCambio("land", land, ref ultimoLand);
+        SetBoolSiCambio("IsGroundPounding", EstaEnDescargaPresion, ref ultimoGroundPounding);
+
+        // Compatibilidad con controladores antiguos
         if (TieneParametro("Speed", AnimatorControllerParameterType.Float))
-            animator.SetFloat("Speed", Mathf.Abs(entradaMovimiento.x));
+            animator.SetFloat("Speed", velXAbs);
+
         if (TieneParametro("IsGrounded", AnimatorControllerParameterType.Bool))
             animator.SetBool("IsGrounded", enSuelo);
+
         if (TieneParametro("VerticalVelocity", AnimatorControllerParameterType.Float))
-            animator.SetFloat("VerticalVelocity", rb != null ? rb.linearVelocity.y : 0f);
+            animator.SetFloat("VerticalVelocity", velY);
+
         if (TieneParametro("IsDashing", AnimatorControllerParameterType.Bool))
             animator.SetBool("IsDashing", EstaEnDash);
+
         if (TieneParametro("IsWallSliding", AnimatorControllerParameterType.Bool))
-            animator.SetBool("IsWallSliding", estaDeslizandoseEnPared);
+            animator.SetBool("IsWallSliding", wallSlide);
     }
 
 #if UNITY_EDITOR
@@ -1002,6 +1170,10 @@ public class Jugador2D : MonoBehaviour
 
         Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.4f);
         Gizmos.DrawWireCube(transform.position + Vector3.down * (alcance * 0.5f), new Vector3(altura, alcance, 0f));
+
+        // Radio de impacto de la descarga de presión
+        Gizmos.color = new Color(1f, 0.4f, 0.1f, 0.4f);
+        Gizmos.DrawWireSphere(transform.position, radioImpactoDescarga);
     }
 #endif
 }
