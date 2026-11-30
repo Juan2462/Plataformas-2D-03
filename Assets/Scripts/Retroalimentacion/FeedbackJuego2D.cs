@@ -24,21 +24,28 @@ public static class FeedbackJuego2D
     public static void GolpeNormal() => Sacudir(0.12f);
     public static void GolpeFinisher() => Sacudir(0.3f);
     public static void Pogo() => Sacudir(0.18f);
-    public static void DescargaPresion() => Sacudir(0.35f);
+
+    public static void DescargaPresion()
+    {
+        Sacudir(0.35f);
+    }
+
+    /// <summary>Descarga de presión con partículas en el punto de impacto.</summary>
+    public static void DescargaPresionEn(Vector3 posicion)
+    {
+        Sacudir(0.35f);
+        FeedbackParticulasCombate2D.Instancia?.ReproducirDescargaPresion(posicion);
+    }
+
     public static void EnemigoDerrotado() => Sacudir(0.16f);
 
     /// <summary>Solo sacudida al recibir daño (compatibilidad).</summary>
     public static void DanioRecibido() => Sacudir(0.22f);
 
     /// <summary>
-    /// Efecto completo al recibir daño: sacudida + parpadeo + hit-stop opcional.
+    /// Efecto completo al recibir daño: sacudida + parpadeo + CFXR + hit-stop.
     /// Llamar desde <see cref="VidaJugador2D"/> cuando el golpe se aplica de verdad.
     /// </summary>
-    /// <param name="objetivo">Transform/jugador que recibe el golpe (lleva FeedbackImpacto2D).</param>
-    /// <param name="duracionIFrames">Duración del parpadeo de invulnerabilidad.</param>
-    /// <param name="intervaloParpadeo">Intervalo del parpadeo.</param>
-    /// <param name="traumaCamara">Intensidad de sacudida (0-1).</param>
-    /// <param name="hitStopSegundos">Congelación breve del tiempo de juego (0 = ninguna).</param>
     public static void AlRecibirDanio(
         Component objetivo,
         float duracionIFrames = 0.75f,
@@ -47,6 +54,9 @@ public static class FeedbackJuego2D
         float hitStopSegundos = 0.045f)
     {
         Sacudir(traumaCamara);
+
+        Vector3 posicion = objetivo != null ? objetivo.transform.position : Vector3.zero;
+        FeedbackParticulasCombate2D.Instancia?.ReproducirDanioRecibido(posicion);
 
         if (objetivo != null)
         {
@@ -63,13 +73,16 @@ public static class FeedbackJuego2D
             ActivarHitStop(hitStopSegundos);
     }
 
-    /// <summary>Flash corto en un enemigo/objeto al ser golpeado.</summary>
+    /// <summary>Flash + partículas CFXR en un enemigo/objeto al ser golpeado.</summary>
     public static void AlInfligirGolpe(Component objetivoGolpeado, bool finisher = false)
     {
         Sacudir(finisher ? 0.28f : 0.12f);
 
         if (objetivoGolpeado == null)
             return;
+
+        FeedbackParticulasCombate2D.Instancia?.ReproducirGolpeInfligido(
+            objetivoGolpeado.transform.position, finisher);
 
         FeedbackImpacto2D feedback = objetivoGolpeado.GetComponent<FeedbackImpacto2D>();
         if (feedback == null)
@@ -205,85 +218,15 @@ public static class FeedbackJuego2D
     }
 }
 
+/*Setup en Unity (2 minutos)
 
-/*using UnityEngine;
-
-/// <summary>
-/// Punto único de entrada para feedback de impacto (sacudida de cámara y estela de dash).
-/// </summary>
-public static class FeedbackJuego2D
-{
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Preparar()
-    {
-        if (SacudidaCamaraSegura.Instancia == null)
-            new GameObject("Sacudida de cámara").AddComponent<SacudidaCamaraSegura>();
-    }
-
-    public static void GolpeNormal() => SacudidaCamaraSegura.AgregarTrauma(0.12f);
-    public static void GolpeFinisher() => SacudidaCamaraSegura.AgregarTrauma(0.3f);
-    public static void Pogo() => SacudidaCamaraSegura.AgregarTrauma(0.18f);
-    public static void DescargaPresion() => SacudidaCamaraSegura.AgregarTrauma(0.35f);
-    public static void DanioRecibido() => SacudidaCamaraSegura.AgregarTrauma(0.22f);
-    public static void EnemigoDerrotado() => SacudidaCamaraSegura.AgregarTrauma(0.16f);
-
-    public static EstelaDash2D ObtenerEstela(Component jugador)
-    {
-        if (jugador == null)
-            return null;
-
-        if (!jugador.TryGetComponent(out EstelaDash2D estela))
-            estela = jugador.gameObject.AddComponent<EstelaDash2D>();
-        return estela;
-    }
-
-    public static void Sacudir(float trauma) => SacudidaCamaraSegura.AgregarTrauma(trauma);
-
-    private sealed class SacudidaCamaraSegura : MonoBehaviour
-    {
-        public static SacudidaCamaraSegura Instancia { get; private set; }
-
-        private float traumaActual;
-        private Vector3 offsetOriginal;
-
-        private void Awake()
-        {
-            if (Instancia != null && Instancia != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instancia = this;
-            DontDestroyOnLoad(gameObject);
-        }
-
-        public static void AgregarTrauma(float cantidad)
-        {
-            if (Instancia == null)
-                Preparar();
-            if (Instancia != null)
-                Instancia.traumaActual = Mathf.Clamp01(Instancia.traumaActual + Mathf.Max(0f, cantidad));
-        }
-
-        private void LateUpdate()
-        {
-            Camera cam = Camera.main;
-            if (cam == null)
-                return;
-
-            if (traumaActual <= 0.001f)
-            {
-                traumaActual = 0f;
-                return;
-            }
-
-            float sacudida = traumaActual * traumaActual * 0.25f;
-            float ox = (Mathf.PerlinNoise(Time.unscaledTime * 28f, 0f) * 2f - 1f) * sacudida;
-            float oy = (Mathf.PerlinNoise(0f, Time.unscaledTime * 28f) * 2f - 1f) * sacudida;
-            cam.transform.localPosition += new Vector3(ox - offsetOriginal.x, oy - offsetOriginal.y, 0f);
-            offsetOriginal = new Vector3(ox, oy, 0f);
-
-            traumaActual = Mathf.MoveTowards(traumaActual, 0f, Time.unscaledDeltaTime * 1.8f);
-        }
-    }
-}*/
+Crea un GameObject vacío en la escena principal (o en un bootstrap):
+Feedback Partículas Combate
+Añade FeedbackParticulasCombate2D
+Asigna prefabs en el Inspector:
+CampoPrefab recomendadoPrefab Danio RecibidoCFXR Prefabs/Impacts/CFXR Hit A
+(Red) o DEMO/Prefabs/Efectos/Impacto-rojoPrefab Golpe InfligidoSword Trails/Plain/CFXR4 
+Sword Hit PLAIN (Cross)Prefab Golpe Fuerte(opcional) mismo u otro más grandePrefab Descarga 
+PresionImpacts/CFXR2 Ground Hit o DEMO/Prefabs/Efectos/Golpe-al-suelo
+Marca el objeto como persistente si quieres (el script ya hace DontDestroyOnLoad).
+Sin prefabs asignados el juego sigue; solo no hay partículas (no rompe).*/

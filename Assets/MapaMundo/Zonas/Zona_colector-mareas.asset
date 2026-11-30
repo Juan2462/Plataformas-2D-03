@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d175c1d4f50d548b677f3336ceea88, type: 3}
+  m_Name: Zona_colector-mareas
+  m_EditorClassIdentifier: Assembly-CSharp::DefinicionZona2D
+  idZona: colector-mareas
+  nombreZona: Colector de Mareas
+  tipoZona: 3
+  descripcionMapa: Conducto opcional con ruedas de ceramica y compuertas de inspeccion.
+  rutaEscena: Assets/Scenes/AcueductoNiebla.unity
+  idEntradaPorDefecto: entrada-principal
+  rectMapa:
+    serializedVersion: 2
+    x: 12
+    y: 2.5
+    width: 2
+    height: 1.5
+  colorMapa: {r: 0.3, g: 0.65, b: 0.75, a: 1}
+  requiereHabilidad: 0
+  habilidadRequerida: 0
+  jefe: 2
+  idJefe: jefe-colector-mareas
+  conexiones:
+  - idZonaDestino: cisternas-bajas
+    idEntradaDestino: entrada-principal
+    bidireccional: 1
+    esAtajo: 0
+  - idZonaDestino: refugio-mantenimiento
+    idEntradaDestino: entrada-principal
+    bidireccional: 1
+    esAtajo: 1

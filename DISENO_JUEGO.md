@@ -11,9 +11,9 @@ La jugadora encarna a **Sira**, una joven reparadora de instrumentos hidráulico
 
 ## Tono e identidad
 
-Una aventura de misterio sereno, curiosidad y reparación, con momentos de peligro y humor cotidiano. El mundo es antiguo, pero no gótico ni habitado por caballeros: combina arquitectura hidráulica, cerámica agrietada, tejidos de trabajo, herramientas y señales acústicas.
+Una aventura de misterio, soledad y reparación, con una atmósfera oscura y silenciosa que se rompe en momentos de peligro. El mundo es antiguo y está sumido en la penumbra: sal, agua estancada, cerámica agrietada y luz escasa. El humor cotidiano queda reducido a destellos breves; el peso emocional lo llevan el silencio y el espacio.
 
-La identidad visual y narrativa se construye con **sal, agua, sonido y oficios**. Sira es una persona reconocible por su equipo de mantenimiento y su instrumento resonador, no por una silueta de criatura. Los personajes, lugares, historia, iconografía y arte se diseñarán expresamente para este proyecto.
+La identidad visual y narrativa se construye con **sal, agua, sonido y oficios**. La referencia de género es la exploración 2D atmosférica —paletas desaturadas, siluetas muy legibles, luz dirigida y profundidad por capas de parallax—, no la reproducción de personajes, criaturas o iconografía de otra obra. Sira se reconoce por su equipo de mantenimiento y su instrumento resonador, no por una silueta de criatura. Los personajes, lugares, historia, iconografía y arte se diseñan expresamente para este proyecto.
 
 ## Protagonista
 

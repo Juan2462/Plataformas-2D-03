@@ -72,3 +72,34 @@ El diseño evita llaves consumibles para las habilidades principales. Ninguna me
 ```
 
 La ruta crítica forma una progresión legible y ascendente; los atajos conectan de vuelta a zonas conocidas para que el mapa gane densidad. Los dos ramales opcionales añaden contexto y recompensa, pero nunca son necesarios para terminar.
+
+## Reparto de jefes
+
+Los doce distritos se mantienen tal como están. Para llegar a un plantel de jefes mayor sin duplicar el tamaño del mundo, cuatro zonas que ya existían albergan un enfrentamiento opcional. Ninguno bloquea la ruta crítica: si se omiten, la partida se termina igual.
+
+| Zona | Tipo de jefe | Identificador |
+|---|---|---|
+| 4 Canal de las Campanas | Guardián obligatorio (estación) | `guardian-estacion-canal` |
+| 6 Talleres de Aire | Guardián obligatorio (estación) | `guardian-talleres-aire` |
+| 8 Jardines de Sal | Guardián obligatorio (estación) | `guardian-jardines-sal` |
+| 10 Cisternas Bajas | Guardián obligatorio (estación) | `guardian-cisternas` |
+| 2 Escalinata de Sal | Jefe opcional | `jefe-escalinata` |
+| 7 Torre de Contrapesos | Jefe opcional | `jefe-torre-contrapesos` |
+| 9 Archivo de Turnos | Jefe opcional | `jefe-archivo-turnos` |
+| 11 Colector de Mareas | Jefe opcional | `jefe-colector-mareas` |
+| 12 Cámara del Diapasón | Jefe final | `el-medidor` |
+
+Son **cuatro guardianes, cuatro jefes opcionales y el enfrentamiento final**: nueve combates en total. Es el objetivo cerrado del proyecto. La tabla vive en `Assets/Editor/CrearMapaMundo2D.cs` y se cambia en un solo sitio.
+
+## Estado de implementación
+
+El mapa dejó de ser solo documento: es un grafo de datos del proyecto.
+
+- **Zonas:** doce assets `DefinicionZona2D` en `Assets/MapaMundo/Zonas/`. Cada uno guarda identificador, escena, rectángulo del mapa, color, requisito de habilidad, jefe y conexiones.
+- **Grafo:** `Assets/MapaMundo/Resources/MapaMundo.asset` (`MapaMundo2D`), que agrupa las zonas y la zona inicial.
+- **Regenerar:** menú *Metroidvania → Generar mapa del mundo (12 zonas)*. Es idempotente: reescribe los assets existentes sin duplicarlos.
+- **Validar:** menú *Demo → Validar mapa del mundo*. Comprueba identificadores únicos, conexiones recíprocas, alcance desde la zona inicial, reparto de jefes, escenas en Build Settings y solapes de disposición.
+- **Tiempo de ejecución:** `ServicioMapaMundo2D` resuelve zona actual, zonas descubiertas, frontera y acceso. El descubrimiento se guarda en `ProgresoPartida2D`, junto al resto de la partida.
+- **Mapa navegable:** `PanelMapaMundo2D` dibuja solo lo conocido. Una zona visitada muestra su color; una zona que toca otra visitada aparece como silueta apagada; el resto no existe en pantalla.
+
+Escenas construidas hoy: **Canal de las Campanas** y **Colector de Mareas** (reutiliza `Assets/Scenes/AcueductoNiebla.unity`). El resto de zonas está definido como datos y el validador las marca como aviso, no como error.

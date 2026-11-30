@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d175c1d4f50d548b677f3336ceea88, type: 3}
+  m_Name: Zona_escalinata-sal
+  m_EditorClassIdentifier: Assembly-CSharp::DefinicionZona2D
+  idZona: escalinata-sal
+  nombreZona: Escalinata de Sal
+  tipoZona: 2
+  descripcionMapa: Descenso por una chimenea de sal con marcas de cierre deliberado.
+  rutaEscena: 
+  idEntradaPorDefecto: entrada-principal
+  rectMapa:
+    serializedVersion: 2
+    x: 0
+    y: 12
+    width: 2
+    height: 1.5
+  colorMapa: {r: 0.9, g: 0.88, b: 0.8, a: 1}
+  requiereHabilidad: 0
+  habilidadRequerida: 0
+  jefe: 2
+  idJefe: jefe-escalinata
+  conexiones:
+  - idZonaDestino: borde-blanco
+    idEntradaDestino: entrada-principal
+    bidireccional: 1
+    esAtajo: 0
+  - idZonaDestino: refugio-mantenimiento
+    idEntradaDestino: entrada-principal
+    bidireccional: 1
+    esAtajo: 0

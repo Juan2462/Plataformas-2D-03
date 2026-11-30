@@ -620,7 +620,7 @@ GameObject:
   - component: {fileID: 428527545}
   m_Layer: 0
   m_Name: Explorador
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -672,12 +672,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jugador2D
   accionesEntrada: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   velocidad: 7
-  fuerzaSalto: 13
   aceleracion: 55
+  fuerzaSalto: 13
+  fuerzaDobleSalto: 10
   coyoteTime: 0.12
   bufferSalto: 0.14
-  multiplicadorCaida: 2.2
   corteSalto: 0.5
+  multiplicadorCaida: 2.2
   comprobadorSuelo: {fileID: 683080256}
   radioSuelo: 0.15
   capaSuelo:
@@ -686,7 +687,15 @@ MonoBehaviour:
   velocidadDash: 16
   duracionDash: 0.16
   enfriamientoDash: 0.5
-  dashDesbloqueado: 0
+  capaParedes:
+    serializedVersion: 2
+    m_Bits: 0
+  comprobadorPared: {fileID: 0}
+  distanciaPared: 0.55
+  velocidadDeslizamientoPared: 2.2
+  fuerzaSaltoParedX: 9
+  fuerzaSaltoParedY: 12.5
+  tiempoControlTrasWallJump: 0.12
   zonaDefensa: {fileID: 0}
   espadaVisual: {fileID: 1634953368}
   capaEnemigos:
@@ -698,6 +707,22 @@ MonoBehaviour:
   tiempoRecuperacionAtaque: 0.35
   fuerzaRetroceso: 5
   impulsoRetrocesoJugador: 1.5
+  capaObstaculosRebotables:
+    serializedVersion: 2
+    m_Bits: 0
+  fuerzaRebotePogo: 12.5
+  recargarDashConPogo: 1
+  velocidadDescargaPresion: 25
+  radioImpactoDescarga: 2.4
+  danioDescarga: 2
+  fuerzaRetrocesoDescarga: 8
+  capasImpactoDescarga:
+    serializedVersion: 2
+    m_Bits: 0
+  umbralInputAbajoDescarga: 0.5
+  saludMaxima: 5
+  prefabProyectilMagico: {fileID: 0}
+  costeResonanciaHechizo: 33
 --- !u!114 &428527545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1639,6 +1664,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuntoControlZona2D
   puntoReaparicion: {fileID: 1952284898}
+  zona: {fileID: 0}
+  idPuntoControl: 
   indicador: {fileID: 0}
   interfaz: {fileID: 1306806024}
 --- !u!114 &591023689
@@ -3798,9 +3825,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86dadd3c0a6db42439173f52b5e36a41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InterfazZonaMetroidvania2D
-  zona: {fileID: 821674981}
-  jugador: {fileID: 428527544}
-  vida: {fileID: 428527543}
 --- !u!4 &1306806025
 Transform:
   m_ObjectHideFlags: 0
@@ -5088,6 +5112,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConexionZona2D
   zona: {fileID: 821674981}
   interfaz: {fileID: 1306806024}
+  rutaEscenaDestino: 
+  idEntradaDestino: entrada-principal
 --- !u!61 &2032704708
 BoxCollider2D:
   m_ObjectHideFlags: 0

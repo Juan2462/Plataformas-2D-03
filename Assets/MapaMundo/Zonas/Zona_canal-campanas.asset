@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d175c1d4f50d548b677f3336ceea88, type: 3}
+  m_Name: Zona_canal-campanas
+  m_EditorClassIdentifier: Assembly-CSharp::DefinicionZona2D
+  idZona: canal-campanas
+  nombreZona: Canal de las Campanas
+  tipoZona: 2
+  descripcionMapa: Puentes sobre canales vacios y campanas ceramicas. Aqui se obtiene
+    el Dash.
+  rutaEscena: Assets/Scenes/CanalCampanas.unity
+  idEntradaPorDefecto: entrada-principal
+  rectMapa:
+    serializedVersion: 2
+    x: 3
+    y: 9
+    width: 2
+    height: 1.5
+  colorMapa: {r: 0.36, g: 0.78, b: 0.82, a: 1}
+  requiereHabilidad: 0
+  habilidadRequerida: 0
+  jefe: 1
+  idJefe: guardian-estacion-canal
+  conexiones:
+  - idZonaDestino: refugio-mantenimiento
+    idEntradaDestino: entrada-principal
+    bidireccional: 1
+    esAtajo: 1
+  - idZonaDestino: galeria-valvulas
+    idEntradaDestino: entrada-principal
+    bidireccional: 1
+    esAtajo: 0

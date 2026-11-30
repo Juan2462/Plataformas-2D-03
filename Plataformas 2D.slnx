@@ -1,6 +1,6 @@
 ﻿<Solution>
-  <Project Path="PSDImporterCustomPacker.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="PSDImporterCustomPacker.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="CFXRRuntime.csproj" />
   <Project Path="CFXRDemo.csproj" />
