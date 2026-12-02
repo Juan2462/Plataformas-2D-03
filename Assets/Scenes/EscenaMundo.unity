@@ -285,7 +285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa3faa7e3eb025f40a04d676b6467564, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelMapaMundo2D
-  mapa: {fileID: 11400000, guid: 9fc4e4576ca36314ca740605338eef9a, type: 2}
+  mapa: {fileID: 0}
   contenedor: {fileID: 1174698753}
   panel: {fileID: 1014014745}
   colorConexion: {r: 0.6, g: 0.75, b: 0.8, a: 0.55}

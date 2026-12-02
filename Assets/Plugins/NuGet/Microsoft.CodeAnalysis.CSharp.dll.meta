@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 07cc5ba5593f1e443be286dddabb3e62
+guid: 74301cc703fa31d49b682cb96f5084ff
 PluginImporter:
   externalObjects: {}
   serializedVersion: 3
@@ -13,7 +13,8 @@ PluginImporter:
   platformData:
     Any:
       enabled: 0
-      settings: {}
+      settings:
+        Exclude Editor: 0
     Editor:
       enabled: 1
       settings:
