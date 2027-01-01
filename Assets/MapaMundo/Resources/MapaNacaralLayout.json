@@ -1,0 +1,1742 @@
+{
+  "source": "Assets/MapaMundo/mapa_nacaral.html",
+  "viewBox": {
+    "width": 1200,
+    "height": 840
+  },
+  "zones": [
+    {
+      "id": "borde-blanco",
+      "number": 1,
+      "name": "Borde Blanco",
+      "fill": "#adb8b2",
+      "stroke": "#e1e8e4",
+      "labelX": 328,
+      "labelY": 34
+    },
+    {
+      "id": "escalinata-sal",
+      "number": 2,
+      "name": "Escalinata de Sal",
+      "fill": "#9ba186",
+      "stroke": "#d4dac0",
+      "labelX": 305,
+      "labelY": 134
+    },
+    {
+      "id": "refugio-mantenimiento",
+      "number": 3,
+      "name": "Refugio de Mantenimiento",
+      "fill": "#6c7582",
+      "stroke": "#b9c4d1",
+      "labelX": 472,
+      "labelY": 246
+    },
+    {
+      "id": "canal-campanas",
+      "number": 4,
+      "name": "Canal de las Campanas",
+      "fill": "#4f7396",
+      "stroke": "#9cc1e3",
+      "labelX": 188,
+      "labelY": 256
+    },
+    {
+      "id": "galeria-valvulas",
+      "number": 5,
+      "name": "Galería de Válvulas",
+      "fill": "#4f7d8c",
+      "stroke": "#98c7d6",
+      "labelX": 370,
+      "labelY": 384
+    },
+    {
+      "id": "talleres-aire",
+      "number": 6,
+      "name": "Talleres de Aire",
+      "fill": "#9e6640",
+      "stroke": "#e0a275",
+      "labelX": 445,
+      "labelY": 492
+    },
+    {
+      "id": "torre-contrapesos",
+      "number": 7,
+      "name": "Torre de Contrapesos",
+      "fill": "#75638d",
+      "stroke": "#beaed4",
+      "labelX": 718,
+      "labelY": 452
+    },
+    {
+      "id": "jardines-sal",
+      "number": 8,
+      "name": "Jardines de Sal",
+      "fill": "#568d67",
+      "stroke": "#9cd9ae",
+      "labelX": 824,
+      "labelY": 114
+    },
+    {
+      "id": "archivo-turnos",
+      "number": 9,
+      "name": "Archivo de Turnos",
+      "fill": "#8f815f",
+      "stroke": "#d4c39a",
+      "labelX": 626,
+      "labelY": 342
+    },
+    {
+      "id": "cisternas-bajas",
+      "number": 10,
+      "name": "Cisternas Bajas",
+      "fill": "#3c6875",
+      "stroke": "#84b9c9",
+      "labelX": 778,
+      "labelY": 696
+    },
+    {
+      "id": "colector-mareas",
+      "number": 11,
+      "name": "Colector de Mareas",
+      "fill": "#387e88",
+      "stroke": "#7cd0dc",
+      "labelX": 1068,
+      "labelY": 254
+    },
+    {
+      "id": "camara-diapason",
+      "number": 12,
+      "name": "Cámara del Diapasón",
+      "fill": "#9e8445",
+      "stroke": "#f0d284",
+      "labelX": 412,
+      "labelY": 812
+    }
+  ],
+  "rooms": [
+    {
+      "id": "1a",
+      "zoneId": "borde-blanco",
+      "x": 242,
+      "y": 52,
+      "width": 96,
+      "height": 46,
+      "name": "Plaza de la Cisterna",
+      "role": "Inicio · Mara",
+      "detail": "Cisterna comunal agrietada bajo el viento del salar. Conversación inicial y resonador."
+    },
+    {
+      "id": "1b",
+      "zoneId": "borde-blanco",
+      "x": 348,
+      "y": 62,
+      "width": 66,
+      "height": 36,
+      "name": "Puesto de Descenso",
+      "role": "Acceso",
+      "detail": "Poleas de mantenimiento y boca hacia la Escalinata de Sal."
+    },
+    {
+      "id": "2a",
+      "zoneId": "escalinata-sal",
+      "x": 348,
+      "y": 112,
+      "width": 66,
+      "height": 42,
+      "name": "Boca de la Chimenea",
+      "role": "Tutorial",
+      "detail": "Primeros saltos y placas de sal con aviso visual antes de desprenderse."
+    },
+    {
+      "id": "2b",
+      "zoneId": "escalinata-sal",
+      "x": 348,
+      "y": 164,
+      "width": 66,
+      "height": 52,
+      "name": "Peldaños Erosionados",
+      "role": "Cruce vertical",
+      "detail": "Cangrejos de costra y desvío lateral oeste hacia un nicho de jefe opcional."
+    },
+    {
+      "id": "2c",
+      "zoneId": "escalinata-sal",
+      "x": 256,
+      "y": 174,
+      "width": 80,
+      "height": 38,
+      "name": "Grieta del Salar",
+      "role": "Jefe opcional",
+      "detail": "Arena lateral de Costra Alfa (jefe-escalinata). No bloquea la ruta crítica."
+    },
+    {
+      "id": "2d",
+      "zoneId": "escalinata-sal",
+      "x": 348,
+      "y": 224,
+      "width": 66,
+      "height": 24,
+      "name": "Caída al Refugio",
+      "role": "Transición",
+      "detail": "Descenso inicial unidireccional hacia el Refugio; luego se habilita retorno."
+    },
+    {
+      "id": "3a",
+      "zoneId": "refugio-mantenimiento",
+      "x": 348,
+      "y": 262,
+      "width": 74,
+      "height": 44,
+      "name": "Vestíbulo del Eco",
+      "role": "Cruce Hub",
+      "detail": "Enlaza Escalinata (arriba), Canal (izquierda) y compuerta-atajo vertical (abajo)."
+    },
+    {
+      "id": "3b",
+      "zoneId": "refugio-mantenimiento",
+      "x": 432,
+      "y": 258,
+      "width": 92,
+      "height": 58,
+      "name": "Taller Circular",
+      "role": "Altar · Teren",
+      "detail": "Banco de descanso central, mapas colgantes y orientación de Teren."
+    },
+    {
+      "id": "3c",
+      "zoneId": "refugio-mantenimiento",
+      "x": 534,
+      "y": 264,
+      "width": 46,
+      "height": 48,
+      "name": "Pozo del Ascensor Este",
+      "role": "Atajo sellado",
+      "detail": "Ascensor bloqueado desde abajo hasta llegar al Colector de Mareas (11)."
+    },
+    {
+      "id": "4a",
+      "zoneId": "canal-campanas",
+      "x": 236,
+      "y": 268,
+      "width": 96,
+      "height": 34,
+      "name": "Galería de Entrada",
+      "role": "Acceso",
+      "detail": "Primeros puentes sobre canales vacíos y campanas cerámicas de lectura."
+    },
+    {
+      "id": "4b",
+      "zoneId": "canal-campanas",
+      "x": 130,
+      "y": 268,
+      "width": 96,
+      "height": 38,
+      "name": "Puente de las Campanas",
+      "role": "Combate",
+      "detail": "Campanas defensivas telegrafiadas y paso hacia el Santuario del Dash."
+    },
+    {
+      "id": "4c",
+      "zoneId": "canal-campanas",
+      "x": 64,
+      "y": 274,
+      "width": 56,
+      "height": 44,
+      "name": "Santuario del Dash",
+      "role": "Habilidad #1",
+      "detail": "Módulo de ajuste: Sira aprende el Dash. Conserva salida segura sin exigir Dash."
+    },
+    {
+      "id": "4g",
+      "zoneId": "canal-campanas",
+      "x": 70,
+      "y": 332,
+      "width": 50,
+      "height": 38,
+      "name": "Nicho del Eco",
+      "role": "Secreto",
+      "detail": "Cavidad lateral oculta con registro cotidiano y recursos ligeros."
+    },
+    {
+      "id": "4d",
+      "zoneId": "canal-campanas",
+      "x": 130,
+      "y": 326,
+      "width": 96,
+      "height": 44,
+      "name": "Canal Seco Inferior",
+      "role": "Combate",
+      "detail": "Recolectores de barro y conexión inferior hacia la arena del guardián."
+    },
+    {
+      "id": "4e",
+      "zoneId": "canal-campanas",
+      "x": 236,
+      "y": 324,
+      "width": 96,
+      "height": 48,
+      "name": "Arena de Compuertas",
+      "role": "Guardián · Estación 1",
+      "detail": "Ensamblaje de compuertas móviles (guardian-estacion-canal). Activa Estación 1."
+    },
+    {
+      "id": "4f",
+      "zoneId": "canal-campanas",
+      "x": 348,
+      "y": 326,
+      "width": 52,
+      "height": 34,
+      "name": "Compuerta de Retorno",
+      "role": "Atajo → Refugio",
+      "detail": "Válvula que reabre el paso directo hacia el Vestíbulo (3a)."
+    },
+    {
+      "id": "5a",
+      "zoneId": "galeria-valvulas",
+      "x": 242,
+      "y": 396,
+      "width": 86,
+      "height": 36,
+      "name": "Umbral de la Barrera",
+      "role": "Bloqueo Dash",
+      "detail": "Primera barrera de energía obligatoria. Permite retroceder al Canal."
+    },
+    {
+      "id": "5b",
+      "zoneId": "galeria-valvulas",
+      "x": 338,
+      "y": 396,
+      "width": 68,
+      "height": 40,
+      "name": "Cámara de Servicio",
+      "role": "Altar descanso",
+      "detail": "Punto de retorno intermedio con escalas de nivel y marcas de turno."
+    },
+    {
+      "id": "5c",
+      "zoneId": "galeria-valvulas",
+      "x": 416,
+      "y": 390,
+      "width": 86,
+      "height": 46,
+      "name": "Tuberías Paralelas",
+      "role": "Cruce principal",
+      "detail": "Bifurcación clave: hacia el Archivo opcional (este) y Talleres de Aire (abajo)."
+    },
+    {
+      "id": "5e",
+      "zoneId": "galeria-valvulas",
+      "x": 242,
+      "y": 444,
+      "width": 86,
+      "height": 32,
+      "name": "Mirador de Turnos",
+      "role": "Narrativa",
+      "detail": "Anotaciones de cuadrilla que anticipan el cierre organizado de Nacaral."
+    },
+    {
+      "id": "5d",
+      "zoneId": "galeria-valvulas",
+      "x": 338,
+      "y": 446,
+      "width": 120,
+      "height": 30,
+      "name": "Conducto Bajo",
+      "role": "Ruta alterna",
+      "detail": "Escarabajos de junta y pasaje alternativo al nivel de calderas."
+    },
+    {
+      "id": "6a",
+      "zoneId": "talleres-aire",
+      "x": 416,
+      "y": 500,
+      "width": 86,
+      "height": 40,
+      "name": "Caldera de Entrada",
+      "role": "Ascensor → Galería",
+      "detail": "Llegada industrial y hueco del ascensor de carga que vuelve a 5c."
+    },
+    {
+      "id": "6b",
+      "zoneId": "talleres-aire",
+      "x": 306,
+      "y": 506,
+      "width": 98,
+      "height": 44,
+      "name": "Nave de Fuelles",
+      "role": "Plataformas",
+      "detail": "Remachadores móviles, bolsas de vapor con ciclos legibles y cámaras de presión."
+    },
+    {
+      "id": "6c",
+      "zoneId": "talleres-aire",
+      "x": 306,
+      "y": 560,
+      "width": 84,
+      "height": 38,
+      "name": "Santuario de Presión",
+      "role": "Habilidad #2",
+      "detail": "Sira obtiene la Descarga de Presión para romper sellos frágiles y válvulas."
+    },
+    {
+      "id": "6d",
+      "zoneId": "talleres-aire",
+      "x": 400,
+      "y": 554,
+      "width": 102,
+      "height": 46,
+      "name": "Arena de Calderas",
+      "role": "Guardián · Estación 2",
+      "detail": "guardian-talleres-aire. Reactiva la segunda estación de resonancia."
+    },
+    {
+      "id": "6e",
+      "zoneId": "talleres-aire",
+      "x": 512,
+      "y": 544,
+      "width": 78,
+      "height": 44,
+      "name": "Túnel del Contrapeso",
+      "role": "Bloqueo Presión",
+      "detail": "Primer sello frágil obligatorio antes de acceder a la base de la Torre."
+    },
+    {
+      "id": "7a",
+      "zoneId": "torre-contrapesos",
+      "x": 604,
+      "y": 542,
+      "width": 158,
+      "height": 44,
+      "name": "Base de Pesas",
+      "role": "Ascensor → Talleres",
+      "detail": "Atajo de ascensor de vuelta a Talleres de Aire (6e) y acceso al gran pozo."
+    },
+    {
+      "id": "7b",
+      "zoneId": "torre-contrapesos",
+      "x": 774,
+      "y": 454,
+      "width": 56,
+      "height": 132,
+      "name": "Pozo Inferior",
+      "role": "Vertical",
+      "detail": "Eje vertical con pesas cerámicas móviles y polillas de cal."
+    },
+    {
+      "id": "7c",
+      "zoneId": "torre-contrapesos",
+      "x": 660,
+      "y": 460,
+      "width": 94,
+      "height": 46,
+      "name": "Bóveda del Contrapeso",
+      "role": "Jefe opcional",
+      "detail": "Tras sello frágil: arena de Contrapeso Errante (jefe-torre-contrapesos)."
+    },
+    {
+      "id": "7d",
+      "zoneId": "torre-contrapesos",
+      "x": 774,
+      "y": 312,
+      "width": 56,
+      "height": 132,
+      "name": "Pozo Superior",
+      "role": "Vertical",
+      "detail": "Prueba de plataformas combinando Dash, ritmo y peso."
+    },
+    {
+      "id": "7e",
+      "zoneId": "torre-contrapesos",
+      "x": 774,
+      "y": 256,
+      "width": 74,
+      "height": 44,
+      "name": "Corona de la Torre",
+      "role": "Salida → Jardines",
+      "detail": "Balcón superior que desemboca directamente en el Estanque Mineral (8b)."
+    },
+    {
+      "id": "8a",
+      "zoneId": "jardines-sal",
+      "x": 658,
+      "y": 196,
+      "width": 96,
+      "height": 44,
+      "name": "Terraza del Filtro",
+      "role": "Cruce bucle",
+      "detail": "Recibe la salida superior del Archivo de Turnos (9d)."
+    },
+    {
+      "id": "8b",
+      "zoneId": "jardines-sal",
+      "x": 766,
+      "y": 184,
+      "width": 102,
+      "height": 52,
+      "name": "Estanque Mineral",
+      "role": "Hub terraza",
+      "detail": "Espacio abierto multinivel visible desde distintos balcones salinos."
+    },
+    {
+      "id": "8c",
+      "zoneId": "jardines-sal",
+      "x": 722,
+      "y": 126,
+      "width": 94,
+      "height": 44,
+      "name": "Terraza del Descanso",
+      "role": "Altar descanso",
+      "detail": "Punto de descanso elevado entre raíces blancas filtrantes."
+    },
+    {
+      "id": "8d",
+      "zoneId": "jardines-sal",
+      "x": 828,
+      "y": 122,
+      "width": 96,
+      "height": 46,
+      "name": "Arboleda Blanca",
+      "role": "Combate",
+      "detail": "Filtradores de limo y raíces sensibles al sonido."
+    },
+    {
+      "id": "8e",
+      "zoneId": "jardines-sal",
+      "x": 880,
+      "y": 186,
+      "width": 104,
+      "height": 50,
+      "name": "Arena del Filtro",
+      "role": "Guardián · Estación 3",
+      "detail": "guardian-jardines-sal verifica autorización del resonador. Activa Estación 3."
+    },
+    {
+      "id": "8f",
+      "zoneId": "jardines-sal",
+      "x": 938,
+      "y": 124,
+      "width": 68,
+      "height": 48,
+      "name": "Cámara del Pulso",
+      "role": "Habilidad #3",
+      "detail": "Pulso a distancia + registro completo del cierre firmado por Narel."
+    },
+    {
+      "id": "9a",
+      "zoneId": "archivo-turnos",
+      "x": 524,
+      "y": 368,
+      "width": 62,
+      "height": 40,
+      "name": "Vestíbulo de Fichas",
+      "role": "Entrada opcional",
+      "detail": "Nichos secos conectados al este de la Galería de Válvulas (5c)."
+    },
+    {
+      "id": "9b",
+      "zoneId": "archivo-turnos",
+      "x": 594,
+      "y": 358,
+      "width": 70,
+      "height": 48,
+      "name": "Sala de Tablillas",
+      "role": "Lore opcional",
+      "detail": "Registros acústicos sobre el reparto antiguo y las prioridades de turno."
+    },
+    {
+      "id": "9c",
+      "zoneId": "archivo-turnos",
+      "x": 672,
+      "y": 348,
+      "width": 72,
+      "height": 54,
+      "name": "Cámara de Ecos",
+      "role": "Jefe opcional",
+      "detail": "Arena de Eco de Ronda (jefe-archivo-turnos)."
+    },
+    {
+      "id": "9d",
+      "zoneId": "archivo-turnos",
+      "x": 672,
+      "y": 274,
+      "width": 50,
+      "height": 64,
+      "name": "Pasadizo del Filtro",
+      "role": "Salida → Jardines",
+      "detail": "Subida alternativa que conecta con 8a evitando callejones sin salida."
+    },
+    {
+      "id": "10a",
+      "zoneId": "cisternas-bajas",
+      "x": 848,
+      "y": 562,
+      "width": 102,
+      "height": 46,
+      "name": "Esclusa de Bajada",
+      "role": "Bloqueo Pulso",
+      "detail": "Recibe el largo pozo vertical desde Jardines de Sal tras abrir el resonador."
+    },
+    {
+      "id": "10b",
+      "zoneId": "cisternas-bajas",
+      "x": 724,
+      "y": 622,
+      "width": 114,
+      "height": 52,
+      "name": "Asentamiento de Narel",
+      "role": "Altar · Narel",
+      "detail": "Comunidad viva de las cisternas. Narel exige sincronizar las 4 estaciones."
+    },
+    {
+      "id": "10c",
+      "zoneId": "cisternas-bajas",
+      "x": 850,
+      "y": 622,
+      "width": 106,
+      "height": 52,
+      "name": "Depósito en Penumbra",
+      "role": "Combate · Acceso",
+      "detail": "Fauna de agua salobre y pasarela este hacia el Colector de Mareas (11)."
+    },
+    {
+      "id": "10d",
+      "zoneId": "cisternas-bajas",
+      "x": 600,
+      "y": 624,
+      "width": 112,
+      "height": 54,
+      "name": "Arena de Esclusas",
+      "role": "Guardián · Estación 4",
+      "detail": "guardian-cisternas. Activa la cuarta y última estación de regulación."
+    },
+    {
+      "id": "10e",
+      "zoneId": "cisternas-bajas",
+      "x": 496,
+      "y": 636,
+      "width": 94,
+      "height": 44,
+      "name": "Paso del Diapasón",
+      "role": "Acceso final",
+      "detail": "Puente sellado que comprueba las 4 estaciones activas antes de la cámara."
+    },
+    {
+      "id": "11a",
+      "zoneId": "colector-mareas",
+      "x": 978,
+      "y": 624,
+      "width": 96,
+      "height": 46,
+      "name": "Compuerta de Marea",
+      "role": "Entrada opcional",
+      "detail": "Desafío opcional tardío abierto desde el Depósito en Penumbra (10c)."
+    },
+    {
+      "id": "11b",
+      "zoneId": "colector-mareas",
+      "x": 1020,
+      "y": 522,
+      "width": 94,
+      "height": 90,
+      "name": "Ruedas de Cerámica",
+      "role": "Reto 3 habilidades",
+      "detail": "Bolsillos de agua, anguilas de conducto y sincronización de compuertas."
+    },
+    {
+      "id": "11c",
+      "zoneId": "colector-mareas",
+      "x": 1020,
+      "y": 420,
+      "width": 102,
+      "height": 88,
+      "name": "Arena del Colector",
+      "role": "Jefe opcional",
+      "detail": "Draga de Mareas (jefe-colector-mareas)."
+    },
+    {
+      "id": "11d",
+      "zoneId": "colector-mareas",
+      "x": 1020,
+      "y": 344,
+      "width": 82,
+      "height": 64,
+      "name": "Válvula Auxiliar",
+      "role": "Mejora de salud",
+      "detail": "Alivio de presión auxiliar: recompensa con mejora permanente de salud."
+    },
+    {
+      "id": "11e",
+      "zoneId": "colector-mareas",
+      "x": 1020,
+      "y": 266,
+      "width": 68,
+      "height": 64,
+      "name": "Conducto de Retorno",
+      "role": "Ascensor → Refugio",
+      "detail": "Conecta por el gran túnel de servicio horizontal directo hasta 3c."
+    },
+    {
+      "id": "12a",
+      "zoneId": "camara-diapason",
+      "x": 386,
+      "y": 646,
+      "width": 98,
+      "height": 42,
+      "name": "Vestíbulo de Derivaciones",
+      "role": "Check 4 estaciones",
+      "detail": "Cuatro placas cerámicas que iluminan los canales reparados (4, 6, 8 y 10)."
+    },
+    {
+      "id": "12b",
+      "zoneId": "camara-diapason",
+      "x": 326,
+      "y": 702,
+      "width": 170,
+      "height": 88,
+      "name": "Arena del Gran Diapasón",
+      "role": "Jefe final",
+      "detail": "El Medidor (el-medidor). Sira divide el pulso para sostener un flujo compartido."
+    },
+    {
+      "id": "12c",
+      "zoneId": "camara-diapason",
+      "x": 244,
+      "y": 728,
+      "width": 68,
+      "height": 36,
+      "name": "Galería de Retorno",
+      "role": "Post-final",
+      "detail": "Ruta segura de regreso al Refugio tras completar el desenlace."
+    }
+  ],
+  "corridors": [
+    {
+      "from": "1a",
+      "to": "1b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 338,
+          "y": 74,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "1b",
+      "to": "2a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 374,
+          "y": 98,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "2a",
+      "to": "2b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 374,
+          "y": 154,
+          "width": 14,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "2b",
+      "to": "2c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 336,
+          "y": 186,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "2b",
+      "to": "2d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 374,
+          "y": 216,
+          "width": 14,
+          "height": 8
+        }
+      ]
+    },
+    {
+      "from": "2d",
+      "to": "3a",
+      "oneWay": true,
+      "segments": [
+        {
+          "x": 374,
+          "y": 248,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "3a",
+      "to": "3b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 422,
+          "y": 278,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "3b",
+      "to": "3c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 524,
+          "y": 282,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "3a",
+      "to": "4a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 332,
+          "y": 278,
+          "width": 16,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "4a",
+      "to": "4b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 226,
+          "y": 280,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "4b",
+      "to": "4c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 120,
+          "y": 284,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "4b",
+      "to": "4d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 172,
+          "y": 306,
+          "width": 14,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "from": "4d",
+      "to": "4g",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 120,
+          "y": 344,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "4d",
+      "to": "4e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 226,
+          "y": 342,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "4e",
+      "to": "4f",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 332,
+          "y": 338,
+          "width": 16,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "4e",
+      "to": "5a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 278,
+          "y": 372,
+          "width": 14,
+          "height": 24
+        }
+      ]
+    },
+    {
+      "from": "5a",
+      "to": "5b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 328,
+          "y": 408,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "5b",
+      "to": "5c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 406,
+          "y": 408,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "5a",
+      "to": "5e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 278,
+          "y": 432,
+          "width": 14,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "5e",
+      "to": "5d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 328,
+          "y": 456,
+          "width": 10,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "5b",
+      "to": "5d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 366,
+          "y": 436,
+          "width": 12,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "5c",
+      "to": "5d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 432,
+          "y": 436,
+          "width": 12,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "5c",
+      "to": "6a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 452,
+          "y": 436,
+          "width": 14,
+          "height": 64
+        }
+      ]
+    },
+    {
+      "from": "6a",
+      "to": "6b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 404,
+          "y": 518,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "6b",
+      "to": "6c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 342,
+          "y": 550,
+          "width": 14,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "6c",
+      "to": "6d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 390,
+          "y": 572,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "6b",
+      "to": "6d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 394,
+          "y": 550,
+          "width": 10,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "6d",
+      "to": "6e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 502,
+          "y": 566,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "6e",
+      "to": "7a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 590,
+          "y": 560,
+          "width": 14,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "7a",
+      "to": "7b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 762,
+          "y": 558,
+          "width": 12,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "7b",
+      "to": "7c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 754,
+          "y": 478,
+          "width": 20,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "7b",
+      "to": "7d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 794,
+          "y": 444,
+          "width": 14,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "7d",
+      "to": "7e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 794,
+          "y": 300,
+          "width": 14,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "7e",
+      "to": "8b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 804,
+          "y": 236,
+          "width": 14,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "from": "8a",
+      "to": "8b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 754,
+          "y": 208,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "8b",
+      "to": "8c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 778,
+          "y": 170,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "8c",
+      "to": "8d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 816,
+          "y": 140,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "8b",
+      "to": "8e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 868,
+          "y": 204,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "8d",
+      "to": "8e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 898,
+          "y": 168,
+          "width": 14,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "from": "8e",
+      "to": "8f",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 956,
+          "y": 172,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "5c",
+      "to": "9a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 502,
+          "y": 396,
+          "width": 22,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "9a",
+      "to": "9b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 586,
+          "y": 378,
+          "width": 8,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "9b",
+      "to": "9c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 664,
+          "y": 372,
+          "width": 8,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "9c",
+      "to": "9d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 692,
+          "y": 338,
+          "width": 12,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "from": "9d",
+      "to": "8a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 692,
+          "y": 240,
+          "width": 14,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "from": "8e",
+      "to": "10a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 912,
+          "y": 236,
+          "width": 18,
+          "height": 326
+        }
+      ]
+    },
+    {
+      "from": "10a",
+      "to": "10b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 838,
+          "y": 608,
+          "width": 12,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "from": "10a",
+      "to": "10c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 896,
+          "y": 608,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "10b",
+      "to": "10c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 838,
+          "y": 642,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "10b",
+      "to": "10d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 712,
+          "y": 644,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "10d",
+      "to": "10e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 590,
+          "y": 650,
+          "width": 10,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "10c",
+      "to": "11a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 956,
+          "y": 642,
+          "width": 22,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "11a",
+      "to": "11b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 1046,
+          "y": 612,
+          "width": 14,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "11b",
+      "to": "11c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 1056,
+          "y": 508,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "11c",
+      "to": "11d",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 1056,
+          "y": 408,
+          "width": 14,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "11d",
+      "to": "11e",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 1052,
+          "y": 330,
+          "width": 14,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "10e",
+      "to": "12a",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 484,
+          "y": 658,
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "from": "12a",
+      "to": "12b",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 422,
+          "y": 688,
+          "width": 16,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "from": "12b",
+      "to": "12c",
+      "oneWay": false,
+      "segments": [
+        {
+          "x": 312,
+          "y": 740,
+          "width": 14,
+          "height": 12
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "s-4-3",
+      "from": "canal-campanas",
+      "to": "refugio-mantenimiento",
+      "path": "M 374 326 L 374 306",
+      "label": "Atajo 4↔3"
+    },
+    {
+      "id": "s-5-4",
+      "from": "galeria-valvulas",
+      "to": "canal-campanas",
+      "path": "M 374 396 L 374 360",
+      "label": "Atajo 5↔4"
+    },
+    {
+      "id": "s-6-5",
+      "from": "talleres-aire",
+      "to": "galeria-valvulas",
+      "path": "M 480 500 L 480 436",
+      "label": "Ascensor 6↔5"
+    },
+    {
+      "id": "s-7-6",
+      "from": "torre-contrapesos",
+      "to": "talleres-aire",
+      "path": "M 604 566 L 590 566",
+      "label": "Ascensor 7↔6"
+    },
+    {
+      "id": "s-11-3",
+      "from": "colector-mareas",
+      "to": "refugio-mantenimiento",
+      "path": "M 1020 288 L 938 288 L 938 308 L 580 308",
+      "label": "Túnel-ascensor 11↔3 (tardío)"
+    },
+    {
+      "id": "s-12-3",
+      "from": "camara-diapason",
+      "to": "refugio-mantenimiento",
+      "path": "M 244 746 L 182 746 L 182 372",
+      "label": "Retorno post-final 12→3"
+    }
+  ],
+  "gates": [
+    {
+      "x": 285,
+      "y": 384,
+      "label": "DASH",
+      "color": "#7ed8ff",
+      "zoneIds": [
+        "canal-campanas",
+        "galeria-valvulas"
+      ]
+    },
+    {
+      "x": 597,
+      "y": 566,
+      "label": "PRESIÓN",
+      "color": "#ffae73",
+      "zoneIds": [
+        "talleres-aire",
+        "torre-contrapesos"
+      ]
+    },
+    {
+      "x": 754,
+      "y": 484,
+      "label": "PRESIÓN",
+      "color": "#ffae73",
+      "zoneIds": [
+        "torre-contrapesos"
+      ]
+    },
+    {
+      "x": 921,
+      "y": 540,
+      "label": "PULSO",
+      "color": "#8ef0ab",
+      "zoneIds": [
+        "jardines-sal",
+        "cisternas-bajas"
+      ]
+    },
+    {
+      "x": 489,
+      "y": 664,
+      "label": "4 EST.",
+      "color": "#f0d284",
+      "zoneIds": [
+        "cisternas-bajas",
+        "camara-diapason"
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "x": 478,
+      "y": 296,
+      "kind": "bench",
+      "zoneId": "refugio-mantenimiento",
+      "tooltip": "Altar de descanso · Refugio"
+    },
+    {
+      "x": 372,
+      "y": 416,
+      "kind": "bench",
+      "zoneId": "galeria-valvulas",
+      "tooltip": "Altar de descanso · Galería"
+    },
+    {
+      "x": 769,
+      "y": 148,
+      "kind": "bench",
+      "zoneId": "jardines-sal",
+      "tooltip": "Altar de descanso · Jardines"
+    },
+    {
+      "x": 783,
+      "y": 650,
+      "kind": "bench",
+      "zoneId": "cisternas-bajas",
+      "tooltip": "Altar de descanso · Cisternas"
+    },
+    {
+      "x": 92,
+      "y": 296,
+      "kind": "ability",
+      "zoneId": "canal-campanas",
+      "tooltip": "Dash"
+    },
+    {
+      "x": 348,
+      "y": 579,
+      "kind": "ability",
+      "zoneId": "talleres-aire",
+      "tooltip": "Descarga de presión"
+    },
+    {
+      "x": 972,
+      "y": 148,
+      "kind": "ability",
+      "zoneId": "jardines-sal",
+      "tooltip": "Pulso a distancia"
+    },
+    {
+      "x": 1061,
+      "y": 376,
+      "kind": "upgrade",
+      "zoneId": "colector-mareas",
+      "tooltip": "Mejora de salud"
+    },
+    {
+      "x": 284,
+      "y": 348,
+      "kind": "guardian",
+      "zoneId": "canal-campanas",
+      "tooltip": "Guardián · Estación 1"
+    },
+    {
+      "x": 451,
+      "y": 577,
+      "kind": "guardian",
+      "zoneId": "talleres-aire",
+      "tooltip": "Guardián · Estación 2"
+    },
+    {
+      "x": 932,
+      "y": 211,
+      "kind": "guardian",
+      "zoneId": "jardines-sal",
+      "tooltip": "Guardián · Estación 3"
+    },
+    {
+      "x": 656,
+      "y": 651,
+      "kind": "guardian",
+      "zoneId": "cisternas-bajas",
+      "tooltip": "Guardián · Estación 4"
+    },
+    {
+      "x": 411,
+      "y": 746,
+      "kind": "final",
+      "zoneId": "camara-diapason",
+      "tooltip": "El Medidor · Jefe final"
+    },
+    {
+      "x": 296,
+      "y": 193,
+      "kind": "optional",
+      "zoneId": "escalinata-sal",
+      "tooltip": "Jefe opcional · Escalinata"
+    },
+    {
+      "x": 707,
+      "y": 483,
+      "kind": "optional",
+      "zoneId": "torre-contrapesos",
+      "tooltip": "Jefe opcional · Torre"
+    },
+    {
+      "x": 708,
+      "y": 375,
+      "kind": "optional",
+      "zoneId": "archivo-turnos",
+      "tooltip": "Jefe opcional · Archivo"
+    },
+    {
+      "x": 1071,
+      "y": 464,
+      "kind": "optional",
+      "zoneId": "colector-mareas",
+      "tooltip": "Jefe opcional · Colector"
+    },
+    {
+      "x": 274,
+      "y": 75,
+      "kind": "npc",
+      "zoneId": "borde-blanco",
+      "tooltip": "Mara"
+    },
+    {
+      "x": 452,
+      "y": 283,
+      "kind": "npc",
+      "zoneId": "refugio-mantenimiento",
+      "tooltip": "Teren"
+    },
+    {
+      "x": 754,
+      "y": 642,
+      "kind": "npc",
+      "zoneId": "cisternas-bajas",
+      "tooltip": "Narel"
+    }
+  ],
+  "criticalRoute": "M 290 75 L 381 75 L 381 284 L 284 284 L 92 296 L 178 296 L 178 348 L 285 348 L 285 414 L 458 414 L 458 520 L 355 520 L 348 579 L 551 570 L 802 564 L 802 278 L 818 210 L 932 210 L 972 148 L 932 210 L 921 584 L 780 648 L 656 651 L 435 658 L 411 746",
+  "conduits": [
+    {
+      "path": "M 284 348 C 140 430, 140 700, 326 746",
+      "label": "Estación 1 (Canal)",
+      "zoneId": "canal-campanas"
+    },
+    {
+      "path": "M 451 577 C 451 620, 411 630, 411 702",
+      "label": "Estación 2 (Talleres)",
+      "zoneId": "talleres-aire"
+    },
+    {
+      "path": "M 932 211 C 950 520, 950 756, 496 756",
+      "label": "Estación 3 (Jardines)",
+      "zoneId": "jardines-sal"
+    },
+    {
+      "path": "M 656 651 C 610 735, 550 738, 496 738",
+      "label": "Estación 4 (Cisternas)",
+      "zoneId": "cisternas-bajas"
+    }
+  ]
+}

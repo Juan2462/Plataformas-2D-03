@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa del Mundo — Las Ruinas del Eco (Nacaral)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .map-canvas {
+      background: #080a0e;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(120, 155, 190, 0.06), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(72, 160, 172, 0.06), transparent 45%),
+        radial-gradient(circle at 38% 92%, rgba(214, 180, 98, 0.07), transparent 32%),
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      cursor: grab;
+      user-select: none;
+    }
+    .map-canvas.grabbing { cursor: grabbing; }
+    .room-shape {
+      transition: filter 0.16s ease, opacity 0.2s ease, stroke-width 0.16s ease;
+      cursor: pointer;
+    }
+    .room-shape:hover {
+      filter: brightness(1.32);
+    }
+    .room-selected {
+      stroke: #fff6d6 !important;
+      stroke-width: 2.8 !important;
+      filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 240, 180, 0.45));
+    }
+    .zone-dim { opacity: 0.16; }
+    .zone-frontier {
+      fill: #323942 !important;
+      stroke: #596370 !important;
+      opacity: 0.62;
+    }
+    .dash-flow {
+      stroke-dasharray: 7 5;
+      animation: dashMove 1.4s linear infinite;
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -24; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.2s ease-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      70% { transform: scale(1.42); opacity: 0; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    .conduit-glow {
+      filter: drop-shadow(0 0 4px rgba(214, 180, 98, 0.6));
+    }
+    .toggle-btn {
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .toggle-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base font-semibold tracking-tight">Nacaral — Mapa Interconectado</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">12 zonas · 54 salas · 9 jefes</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Las Ruinas del Eco · Arrastra para mover, rueda para zoom, clic en una sala o zona para inspeccionar.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btn-route" data-active="false" class="toggle-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Ruta crítica</button>
+        <button id="btn-shortcuts" data-active="true" class="toggle-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Atajos</button>
+        <button id="btn-gates" data-active="true" class="toggle-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Bloqueos</button>
+        <button id="btn-icons" data-active="true" class="toggle-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Jefes / Altares</button>
+        <button id="btn-conduits" data-active="false" class="toggle-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Conductos</button>
+        <button id="btn-labels" data-active="true" class="toggle-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Etiquetas</button>
+      </div>
+    </header>
+
+    <!-- Discovery & Toolbar Strip -->
+    <div class="border-b border-[var(--border)] bg-[var(--card)]/70 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[var(--muted-foreground)] font-medium">Simular descubrimiento:</span>
+        <div class="flex flex-wrap gap-1" id="fog-controls">
+          <button data-fog="all" data-active="true" class="toggle-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Completo</button>
+          <button data-fog="start" data-active="false" class="toggle-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Inicio (1–3)</button>
+          <button data-fog="dash" data-active="false" class="toggle-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Post-Dash (4–5)</button>
+          <button data-fog="pressure" data-active="false" class="toggle-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Post-Presión (6–7)</button>
+          <button data-fog="pulse" data-active="false" class="toggle-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Post-Pulso (8–12)</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="zoom-out" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">−</button>
+        <span id="zoom-label" class="font-mono tabular-nums w-12 text-center text-[var(--muted-foreground)]">100%</span>
+        <button id="zoom-in" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+</button>
+        <button id="zoom-reset" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Centrar</button>
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_340px] min-h-0">
+      <!-- Map Viewport -->
+      <section class="relative min-h-[520px] lg:min-h-[680px] overflow-hidden map-canvas" id="viewport">
+        <svg id="world-svg" viewBox="0 0 1200 840" class="w-full h-full block" role="img" aria-label="Mapa del mundo interconectado de Nacaral">
+          <defs>
+            <marker id="arrow-gold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0c46c" />
+            </marker>
+            <marker id="arrow-route" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffe484" />
+            </marker>
+            <linearGradient id="surface-glow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dfe6e2" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#dfe6e2" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="diapason-glow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d6b462" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#d6b462" stop-opacity="0.02" />
+            </linearGradient>
+            <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <g id="pan-zoom">
+            <!-- Elevation bands (subtle) -->
+            <g id="layer-elevation" opacity="0.55">
+              <line x1="20" y1="108" x2="1180" y2="108" stroke="#ffffff" stroke-opacity="0.07" stroke-dasharray="4 8" />
+              <line x1="20" y1="252" x2="1180" y2="252" stroke="#ffffff" stroke-opacity="0.06" stroke-dasharray="4 8" />
+              <line x1="20" y1="490" x2="1180" y2="490" stroke="#ffffff" stroke-opacity="0.06" stroke-dasharray="4 8" />
+              <line x1="20" y1="620" x2="1180" y2="620" stroke="#ffffff" stroke-opacity="0.06" stroke-dasharray="4 8" />
+              <text x="26" y="99" fill="#8b95a5" font-size="11" letter-spacing="1.2">SUPERFICIE · SALAR</text>
+              <text x="26" y="244" fill="#8b95a5" font-size="11" letter-spacing="1.2">NIVEL ALTO · TERRAZAS Y CANALES</text>
+              <text x="26" y="482" fill="#8b95a5" font-size="11" letter-spacing="1.2">NIVEL MEDIO · CALDERAS Y TORRE</text>
+              <text x="26" y="612" fill="#8b95a5" font-size="11" letter-spacing="1.2">PROFUNDIDADES · CISTERNAS</text>
+            </g>
+
+            <!-- Surface halo above Borde Blanco -->
+            <ellipse cx="328" cy="64" rx="135" ry="44" fill="url(#surface-glow)" pointer-events="none" />
+            <!-- Tuning fork aura -->
+            <ellipse cx="412" cy="744" rx="120" ry="62" fill="url(#diapason-glow)" pointer-events="none" />
+
+            <!-- Layer: resonance conduits to the 4 stations -->
+            <g id="layer-conduits" style="display:none"></g>
+            <!-- Layer: corridors & doorways -->
+            <g id="layer-corridors"></g>
+            <!-- Layer: shortcuts & elevators -->
+            <g id="layer-shortcuts"></g>
+            <!-- Layer: rooms -->
+            <g id="layer-rooms"></g>
+            <!-- Layer: critical route -->
+            <g id="layer-route" style="display:none"></g>
+            <!-- Layer: ability gates -->
+            <g id="layer-gates"></g>
+            <!-- Layer: icons (bosses, benches, abilities, NPCs) -->
+            <g id="layer-icons"></g>
+            <!-- Layer: zone labels -->
+            <g id="layer-labels"></g>
+          </g>
+        </svg>
+
+        <!-- Compact Legend Overlay -->
+        <div class="absolute bottom-3 left-3 bg-[#0f1319]/90 border border-[#2a323e] rounded-lg px-3 py-2 text-xs text-[#cfd7e2] flex flex-wrap gap-x-4 gap-y-1.5 backdrop-blur-sm max-w-[92%]">
+          <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#f06b6b] border border-[#2a0e0e]"></span>Guardián / Final</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#d9a659] border border-[#3a260a]"></span>Jefe opcional</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-2 rounded-sm bg-[#80e0a7]"></span>Altar descanso</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rotate-45 bg-[#7ed8ff]"></span>Habilidad</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed border-[#f0c46c]"></span>Atajo / Ascensor</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm bg-[#323942] border border-[#596370]"></span>Frontera sin visitar</span>
+        </div>
+      </section>
+
+      <!-- Side Inspector -->
+      <aside class="border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex flex-col max-h-[680px] lg:max-h-none overflow-hidden">
+        <div class="flex border-b border-[var(--border)] text-xs shrink-0">
+          <button id="tab-inspector" class="flex-1 py-2.5 font-medium border-b-2 border-[var(--primary)] text-[var(--foreground)]">Inspector</button>
+          <button id="tab-zones" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]">12 Zonas</button>
+          <button id="tab-unity" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Unity sync</button>
+        </div>
+
+        <div id="panel-inspector" class="p-4 overflow-y-auto scroll-thin space-y-4 flex-1 text-xs"></div>
+        <div id="panel-zones" class="p-3 overflow-y-auto scroll-thin space-y-1.5 flex-1 text-xs hidden"></div>
+        <div id="panel-unity" class="p-4 overflow-y-auto scroll-thin space-y-3 flex-1 text-xs hidden">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+            <div class="font-semibold text-sm">Desajustes detectados en Unity</div>
+            <p class="text-[var(--muted-foreground)]">Al cruzar <code>MAPA_MUNDO.md</code> con <code>CrearMapaMundo2D.cs</code> y <code>Assets/Scenes/</code>:</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/10">
+              <div class="font-semibold">Escenas faltantes / nombres</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5"><code>CrearMapaMundo2D.cs</code> apunta a <code>CanalCampanas.unity</code> y <code>GaleriaValvulas.unity</code>, pero hoy en <code>Assets/Scenes/</code> existen <code>AcueductoNiebla.unity</code>, <code>BosquedeCeniza.unity</code>, <code>EscenaMundo.unity</code> y <code>RuinsDemo.unity</code>.</p>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--error)]/40 bg-[var(--error)]/10">
+              <div class="font-semibold">Reparto de jefes incompleto en código</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">En <code>CrearMapaMundo2D.cs</code> faltan <code>guardian-estacion-canal</code> (Z4) y <code>jefe-escalinata</code> (Z2). Además, Z10 (<code>Cisternas Bajas</code>) figura como <code>JefeOpcional</code> en vez de <code>GuardianObligatorio</code> (<code>guardian-cisternas</code>).</p>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10">
+              <div class="font-semibold">Requisito del Colector (Z11)</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5"><code>CrearMapaMundo2D.cs</code> pide solo <code>Dash</code> para Z11; el diseño lo plantea como reto tardío que aprovecha las tres habilidades (<code>Dash</code>, <code>Descarga</code> y <code>Pulso</code>).</p>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-semibold">Coordenadas <code>RectMapa</code></div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">Hoy <code>PanelMapaMundo2D.cs</code> dibuja un único rectángulo por zona (<code>2 × 1.5</code>). Para llegar a un mapa con siluetas de salas como la referencia, bastará añadir una lista de <code>List&lt;Rect&gt; salas</code> dentro de <code>DefinicionZona2D</code> (y mantener <code>rectMapa</code> como caja envolvente).</p>
+            </div>
+          </div>
+
+          <button id="btn-export-rects" class="w-full py-2 px-3 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Copiar resumen de Rects (C#)</button>
+          <p id="copy-feedback" class="text-[var(--success)] text-center hidden">Copiado al portapapeles.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // WORLD DATA — Las Ruinas del Eco (Nacaral)
+    // =========================================================================
+    const ZONES = [
+      {
+        id: 'borde-blanco', num: 1, name: 'Borde Blanco', type: 'Inicio',
+        fill: '#adb8b2', stroke: '#e1e8e4', labelPos: [328, 34],
+        npc: 'Mara', ability: null, boss: null, bench: false,
+        desc: 'Caserío de adobe claro sobre el salar. La cisterna comunal pierde agua y Mara entrega el resonador a Sira antes del descenso.',
+        connections: ['2 Escalinata de Sal'],
+        unityRect: 'new Rect(4.0f, 1.0f, 3.0f, 1.2f)'
+      },
+      {
+        id: 'escalinata-sal', num: 2, name: 'Escalinata de Sal', type: 'Distrito',
+        fill: '#9ba186', stroke: '#d4dac0', labelPos: [305, 134],
+        npc: null, ability: null, boss: { id: 'jefe-escalinata', kind: 'opcional', name: 'Costra Alfa (opcional)' }, bench: false,
+        desc: 'Chimenea de sal y peldaños de mantenimiento. Las marcas revelan un cierre deliberado, no un derrumbe. Caída inicial unidireccional hacia el Refugio.',
+        connections: ['1 Borde Blanco', '3 Refugio de Mantenimiento'],
+        unityRect: 'new Rect(4.2f, 2.5f, 3.2f, 2.6f)'
+      },
+      {
+        id: 'refugio-mantenimiento', num: 3, name: 'Refugio de Mantenimiento', type: 'Refugio',
+        fill: '#6c7582', stroke: '#b9c4d1', labelPos: [472, 246],
+        npc: 'Teren', ability: null, boss: null, bench: true,
+        desc: 'Taller circular y centro neurálgico de Nacaral. Punto de descanso, mapas de Teren y convergencia de atajos desde el Canal y el Colector.',
+        connections: ['2 Escalinata de Sal', '4 Canal de las Campanas (y atajo)', '11 Colector de Mareas (atajo tardío)', '12 Cámara del Diapasón (retorno post-final)'],
+        unityRect: 'new Rect(5.8f, 4.3f, 3.6f, 1.4f)'
+      },
+      {
+        id: 'canal-campanas', num: 4, name: 'Canal de las Campanas', type: 'Distrito',
+        fill: '#4f7396', stroke: '#9cc1e3', labelPos: [188, 256],
+        npc: null, ability: 'Dash', boss: { id: 'guardian-estacion-canal', kind: 'guardian', name: 'Guardián de Compuertas (Estación 1)' }, bench: false,
+        desc: 'Puentes sobre canales secos y campanas cerámicas. Aquí Sira desbloquea el Dash y repara la primera estación de resonancia.',
+        connections: ['3 Refugio (atajo vertical)', '5 Galería de Válvulas'],
+        unityRect: 'new Rect(1.0f, 4.4f, 4.8f, 2.4f)'
+      },
+      {
+        id: 'galeria-valvulas', num: 5, name: 'Galería de Válvulas', type: 'Distrito',
+        fill: '#4f7d8c', stroke: '#98c7d6', labelPos: [370, 384],
+        npc: null, ability: null, boss: null, bench: true,
+        desc: 'Tuberías paralelas y escalas de nivel. La primera barrera de energía enseña el Dash y abre el cruce hacia Talleres y el Archivo opcional.',
+        connections: ['4 Canal de las Campanas (atajo)', '6 Talleres de Aire (ascensor)', '9 Archivo de Turnos (opcional)'],
+        unityRect: 'new Rect(4.0f, 6.4f, 4.4f, 1.8f)'
+      },
+      {
+        id: 'talleres-aire', num: 6, name: 'Talleres de Aire', type: 'Distrito',
+        fill: '#9e6640', stroke: '#e0a275', labelPos: [445, 492],
+        npc: null, ability: 'Descarga de presión', boss: { id: 'guardian-talleres-aire', kind: 'guardian', name: 'Guardián de Calderas (Estación 2)' }, bench: false,
+        desc: 'Calderas bajas, fuelles y cobre opaco. Sira descubre la prioridad desigual del sistema, obtiene la Descarga de Presión y habilita el ascensor a la Galería.',
+        connections: ['5 Galería de Válvulas (ascensor)', '7 Torre de Contrapesos (ascensor)'],
+        unityRect: 'new Rect(5.0f, 8.3f, 4.6f, 2.0f)'
+      },
+      {
+        id: 'torre-contrapesos', num: 7, name: 'Torre de Contrapesos', type: 'Distrito',
+        fill: '#75638d', stroke: '#beaed4', labelPos: [718, 452],
+        npc: null, ability: null, boss: { id: 'jefe-torre-contrapesos', kind: 'opcional', name: 'Contrapeso Errante (opcional)' }, bench: false,
+        desc: 'Gran pozo vertical con pesas cerámicas y plataformas de presión. Prueba combinada de Dash + Descarga sin introducir habilidad obligatoria nueva.',
+        connections: ['6 Talleres de Aire (ascensor)', '8 Jardines de Sal'],
+        unityRect: 'new Rect(10.0f, 4.1f, 3.0f, 5.8f)'
+      },
+      {
+        id: 'jardines-sal', num: 8, name: 'Jardines de Sal', type: 'Distrito',
+        fill: '#568d67', stroke: '#9cd9ae', labelPos: [824, 114],
+        npc: null, ability: 'Pulso a distancia', boss: { id: 'guardian-jardines-sal', kind: 'guardian', name: 'Guardián del Filtro (Estación 3)' }, bench: true,
+        desc: 'Terrazas filtrantes, raíces blancas y estanques minerales. Aquí está el registro completo de Narel y se obtiene el Pulso a Distancia para abrir Cisternas.',
+        connections: ['7 Torre de Contrapesos', '9 Archivo de Turnos (salida bucle)', '10 Cisternas Bajas (pozo resonador)'],
+        unityRect: 'new Rect(10.8f, 1.9f, 5.6f, 2.2f)'
+      },
+      {
+        id: 'archivo-turnos', num: 9, name: 'Archivo de Turnos', type: 'Opcional',
+        fill: '#8f815f', stroke: '#d4c39a', labelPos: [626, 342],
+        npc: null, ability: null, boss: { id: 'jefe-archivo-turnos', kind: 'opcional', name: 'Eco de Ronda (opcional)' }, bench: false,
+        desc: 'Ramal opcional encajado entre Galería y Jardines. Tablillas acústicas y contexto del reparto por turnos. Sin callejón sin salida.',
+        connections: ['5 Galería de Válvulas', '8 Jardines de Sal'],
+        unityRect: 'new Rect(8.6f, 4.7f, 3.6f, 2.0f)'
+      },
+      {
+        id: 'cisternas-bajas', num: 10, name: 'Cisternas Bajas', type: 'Distrito',
+        fill: '#3c6875', stroke: '#84b9c9', labelPos: [778, 696],
+        npc: 'Narel', ability: null, boss: { id: 'guardian-cisternas', kind: 'guardian', name: 'Guardián de Esclusas (Estación 4)' }, bench: true,
+        desc: 'Depósitos en penumbra y comunidad viva junto a Narel. Aquí se sincronizan las cuatro estaciones como reguladores independientes antes de entrar al núcleo.',
+        connections: ['8 Jardines de Sal', '11 Colector de Mareas (opcional)', '12 Cámara del Diapasón'],
+        unityRect: 'new Rect(8.2f, 9.4f, 7.2f, 2.4f)'
+      },
+      {
+        id: 'colector-mareas', num: 11, name: 'Colector de Mareas', type: 'Opcional',
+        fill: '#387e88', stroke: '#7cd0dc', labelPos: [1068, 254],
+        npc: null, ability: 'Mejora de salud', boss: { id: 'jefe-colector-mareas', kind: 'opcional', name: 'Draga de Mareas (opcional)' }, bench: false,
+        desc: 'Conducto circular en el flanco este. Reto opcional que domina las tres habilidades, recompensa con mejora de salud y abre el gran ascensor directo al Refugio.',
+        connections: ['10 Cisternas Bajas', '3 Refugio de Mantenimiento (ascensor tardío)'],
+        unityRect: 'new Rect(16.0f, 4.3f, 2.4f, 6.8f)'
+      },
+      {
+        id: 'camara-diapason', num: 12, name: 'Cámara del Diapasón', type: 'Final',
+        fill: '#9e8445', stroke: '#f0d284', labelPos: [412, 812],
+        npc: 'El Medidor', ability: null, boss: { id: 'el-medidor', kind: 'final', name: 'El Medidor (Jefe Final)' }, bench: false,
+        desc: 'Núcleo sobrio de cerámica estriada donde convergen las cuatro derivaciones. Sira divide el pulso para repartir el flujo entre superficie y cisternas.',
+        connections: ['10 Cisternas Bajas', '3 Refugio (retorno seguro post-final)'],
+        unityRect: 'new Rect(4.0f, 10.9f, 4.4f, 2.4f)'
+      }
+    ];
+
+    // Individual rooms — crafted for iconic Metroidvania silhouettes with zero overlap
+    const ROOMS = [
+      // Z1 Borde Blanco
+      { id: '1a', z: 'borde-blanco', x: 242, y: 52, w: 96, h: 46, name: 'Plaza de la Cisterna', role: 'Inicio · Mara', detail: 'Cisterna comunal agrietada bajo el viento del salar. Conversación inicial y resonador.' },
+      { id: '1b', z: 'borde-blanco', x: 348, y: 62, w: 66, h: 36, name: 'Puesto de Descenso', role: 'Acceso', detail: 'Poleas de mantenimiento y boca hacia la Escalinata de Sal.' },
+
+      // Z2 Escalinata de Sal
+      { id: '2a', z: 'escalinata-sal', x: 348, y: 112, w: 66, h: 42, name: 'Boca de la Chimenea', role: 'Tutorial', detail: 'Primeros saltos y placas de sal con aviso visual antes de desprenderse.' },
+      { id: '2b', z: 'escalinata-sal', x: 348, y: 164, w: 66, h: 52, name: 'Peldaños Erosionados', role: 'Cruce vertical', detail: 'Cangrejos de costra y desvío lateral oeste hacia un nicho de jefe opcional.' },
+      { id: '2c', z: 'escalinata-sal', x: 256, y: 174, w: 80, h: 38, name: 'Grieta del Salar', role: 'Jefe opcional', detail: 'Arena lateral de Costra Alfa (jefe-escalinata). No bloquea la ruta crítica.' },
+      { id: '2d', z: 'escalinata-sal', x: 348, y: 224, w: 66, h: 24, name: 'Caída al Refugio', role: 'Transición', detail: 'Descenso inicial unidireccional hacia el Refugio; luego se habilita retorno.' },
+
+      // Z3 Refugio de Mantenimiento
+      { id: '3a', z: 'refugio-mantenimiento', x: 348, y: 262, w: 74, h: 44, name: 'Vestíbulo del Eco', role: 'Cruce Hub', detail: 'Enlaza Escalinata (arriba), Canal (izquierda) y compuerta-atajo vertical (abajo).' },
+      { id: '3b', z: 'refugio-mantenimiento', x: 432, y: 258, w: 92, h: 58, name: 'Taller Circular', role: 'Altar · Teren', detail: 'Banco de descanso central, mapas colgantes y orientación de Teren.' },
+      { id: '3c', z: 'refugio-mantenimiento', x: 534, y: 264, w: 46, h: 48, name: 'Pozo del Ascensor Este', role: 'Atajo sellado', detail: 'Ascensor bloqueado desde abajo hasta llegar al Colector de Mareas (11).' },
+
+      // Z4 Canal de las Campanas
+      { id: '4a', z: 'canal-campanas', x: 236, y: 268, w: 96, h: 34, name: 'Galería de Entrada', role: 'Acceso', detail: 'Primeros puentes sobre canales vacíos y campanas cerámicas de lectura.' },
+      { id: '4b', z: 'canal-campanas', x: 130, y: 268, w: 96, h: 38, name: 'Puente de las Campanas', role: 'Combate', detail: 'Campanas defensivas telegrafiadas y paso hacia el Santuario del Dash.' },
+      { id: '4c', z: 'canal-campanas', x: 64, y: 274, w: 56, h: 44, name: 'Santuario del Dash', role: 'Habilidad #1', detail: 'Módulo de ajuste: Sira aprende el Dash. Conserva salida segura sin exigir Dash.' },
+      { id: '4g', z: 'canal-campanas', x: 70, y: 332, w: 50, h: 38, name: 'Nicho del Eco', role: 'Secreto', detail: 'Cavidad lateral oculta con registro cotidiano y recursos ligeros.' },
+      { id: '4d', z: 'canal-campanas', x: 130, y: 326, w: 96, h: 44, name: 'Canal Seco Inferior', role: 'Combate', detail: 'Recolectores de barro y conexión inferior hacia la arena del guardián.' },
+      { id: '4e', z: 'canal-campanas', x: 236, y: 324, w: 96, h: 48, name: 'Arena de Compuertas', role: 'Guardián · Estación 1', detail: 'Ensamblaje de compuertas móviles (guardian-estacion-canal). Activa Estación 1.' },
+      { id: '4f', z: 'canal-campanas', x: 348, y: 326, w: 52, h: 34, name: 'Compuerta de Retorno', role: 'Atajo → Refugio', detail: 'Válvula que reabre el paso directo hacia el Vestíbulo (3a).' },
+
+      // Z5 Galería de Válvulas
+      { id: '5a', z: 'galeria-valvulas', x: 242, y: 396, w: 86, h: 36, name: 'Umbral de la Barrera', role: 'Bloqueo Dash', detail: 'Primera barrera de energía obligatoria. Permite retroceder al Canal.' },
+      { id: '5b', z: 'galeria-valvulas', x: 338, y: 396, w: 68, h: 40, name: 'Cámara de Servicio', role: 'Altar descanso', detail: 'Punto de retorno intermedio con escalas de nivel y marcas de turno.' },
+      { id: '5c', z: 'galeria-valvulas', x: 416, y: 390, w: 86, h: 46, name: 'Tuberías Paralelas', role: 'Cruce principal', detail: 'Bifurcación clave: hacia el Archivo opcional (este) y Talleres de Aire (abajo).' },
+      { id: '5e', z: 'galeria-valvulas', x: 242, y: 444, w: 86, h: 32, name: 'Mirador de Turnos', role: 'Narrativa', detail: 'Anotaciones de cuadrilla que anticipan el cierre organizado de Nacaral.' },
+      { id: '5d', z: 'galeria-valvulas', x: 338, y: 446, w: 120, h: 30, name: 'Conducto Bajo', role: 'Ruta alterna', detail: 'Escarabajos de junta y pasaje alternativo al nivel de calderas.' },
+
+      // Z6 Talleres de Aire
+      { id: '6a', z: 'talleres-aire', x: 416, y: 500, w: 86, h: 40, name: 'Caldera de Entrada', role: 'Ascensor → Galería', detail: 'Llegada industrial y hueco del ascensor de carga que vuelve a 5c.' },
+      { id: '6b', z: 'talleres-aire', x: 306, y: 506, w: 98, h: 44, name: 'Nave de Fuelles', role: 'Plataformas', detail: 'Remachadores móviles, bolsas de vapor con ciclos legibles y cámaras de presión.' },
+      { id: '6c', z: 'talleres-aire', x: 306, y: 560, w: 84, h: 38, name: 'Santuario de Presión', role: 'Habilidad #2', detail: 'Sira obtiene la Descarga de Presión para romper sellos frágiles y válvulas.' },
+      { id: '6d', z: 'talleres-aire', x: 400, y: 554, w: 102, h: 46, name: 'Arena de Calderas', role: 'Guardián · Estación 2', detail: 'guardian-talleres-aire. Reactiva la segunda estación de resonancia.' },
+      { id: '6e', z: 'talleres-aire', x: 512, y: 544, w: 78, h: 44, name: 'Túnel del Contrapeso', role: 'Bloqueo Presión', detail: 'Primer sello frágil obligatorio antes de acceder a la base de la Torre.' },
+
+      // Z7 Torre de Contrapesos
+      { id: '7a', z: 'torre-contrapesos', x: 604, y: 542, w: 158, h: 44, name: 'Base de Pesas', role: 'Ascensor → Talleres', detail: 'Atajo de ascensor de vuelta a Talleres de Aire (6e) y acceso al gran pozo.' },
+      { id: '7b', z: 'torre-contrapesos', x: 774, y: 454, w: 56, h: 132, name: 'Pozo Inferior', role: 'Vertical', detail: 'Eje vertical con pesas cerámicas móviles y polillas de cal.' },
+      { id: '7c', z: 'torre-contrapesos', x: 660, y: 460, w: 94, h: 46, name: 'Bóveda del Contrapeso', role: 'Jefe opcional', detail: 'Tras sello frágil: arena de Contrapeso Errante (jefe-torre-contrapesos).' },
+      { id: '7d', z: 'torre-contrapesos', x: 774, y: 312, w: 56, h: 132, name: 'Pozo Superior', role: 'Vertical', detail: 'Prueba de plataformas combinando Dash, ritmo y peso.' },
+      { id: '7e', z: 'torre-contrapesos', x: 774, y: 256, w: 74, h: 44, name: 'Corona de la Torre', role: 'Salida → Jardines', detail: 'Balcón superior que desemboca directamente en el Estanque Mineral (8b).' },
+
+      // Z8 Jardines de Sal
+      { id: '8a', z: 'jardines-sal', x: 658, y: 196, w: 96, h: 44, name: 'Terraza del Filtro', role: 'Cruce bucle', detail: 'Recibe la salida superior del Archivo de Turnos (9d).' },
+      { id: '8b', z: 'jardines-sal', x: 766, y: 184, w: 102, h: 52, name: 'Estanque Mineral', role: 'Hub terraza', detail: 'Espacio abierto multinivel visible desde distintos balcones salinos.' },
+      { id: '8c', z: 'jardines-sal', x: 722, y: 126, w: 94, h: 44, name: 'Terraza del Descanso', role: 'Altar descanso', detail: 'Punto de descanso elevado entre raíces blancas filtrantes.' },
+      { id: '8d', z: 'jardines-sal', x: 828, y: 122, w: 96, h: 46, name: 'Arboleda Blanca', role: 'Combate', detail: 'Filtradores de limo y raíces sensibles al sonido.' },
+      { id: '8e', z: 'jardines-sal', x: 880, y: 186, w: 104, h: 50, name: 'Arena del Filtro', role: 'Guardián · Estación 3', detail: 'guardian-jardines-sal verifica autorización del resonador. Activa Estación 3.' },
+      { id: '8f', z: 'jardines-sal', x: 938, y: 124, w: 68, h: 48, name: 'Cámara del Pulso', role: 'Habilidad #3', detail: 'Pulso a distancia + registro completo del cierre firmado por Narel.' },
+
+      // Z9 Archivo de Turnos (Opcional)
+      { id: '9a', z: 'archivo-turnos', x: 524, y: 368, w: 62, h: 40, name: 'Vestíbulo de Fichas', role: 'Entrada opcional', detail: 'Nichos secos conectados al este de la Galería de Válvulas (5c).' },
+      { id: '9b', z: 'archivo-turnos', x: 594, y: 358, w: 70, h: 48, name: 'Sala de Tablillas', role: 'Lore opcional', detail: 'Registros acústicos sobre el reparto antiguo y las prioridades de turno.' },
+      { id: '9c', z: 'archivo-turnos', x: 672, y: 348, w: 72, h: 54, name: 'Cámara de Ecos', role: 'Jefe opcional', detail: 'Arena de Eco de Ronda (jefe-archivo-turnos).' },
+      { id: '9d', z: 'archivo-turnos', x: 672, y: 274, w: 50, h: 64, name: 'Pasadizo del Filtro', role: 'Salida → Jardines', detail: 'Subida alternativa que conecta con 8a evitando callejones sin salida.' },
+
+      // Z10 Cisternas Bajas
+      { id: '10a', z: 'cisternas-bajas', x: 848, y: 562, w: 102, h: 46, name: 'Esclusa de Bajada', role: 'Bloqueo Pulso', detail: 'Recibe el largo pozo vertical desde Jardines de Sal tras abrir el resonador.' },
+      { id: '10b', z: 'cisternas-bajas', x: 724, y: 622, w: 114, h: 52, name: 'Asentamiento de Narel', role: 'Altar · Narel', detail: 'Comunidad viva de las cisternas. Narel exige sincronizar las 4 estaciones.' },
+      { id: '10c', z: 'cisternas-bajas', x: 850, y: 622, w: 106, h: 52, name: 'Depósito en Penumbra', role: 'Combate · Acceso', detail: 'Fauna de agua salobre y pasarela este hacia el Colector de Mareas (11).' },
+      { id: '10d', z: 'cisternas-bajas', x: 600, y: 624, w: 112, h: 54, name: 'Arena de Esclusas', role: 'Guardián · Estación 4', detail: 'guardian-cisternas. Activa la cuarta y última estación de regulación.' },
+      { id: '10e', z: 'cisternas-bajas', x: 496, y: 636, w: 94, h: 44, name: 'Paso del Diapasón', role: 'Acceso final', detail: 'Puente sellado que comprueba las 4 estaciones activas antes de la cámara.' },
+
+      // Z11 Colector de Mareas (Opcional)
+      { id: '11a', z: 'colector-mareas', x: 978, y: 624, w: 96, h: 46, name: 'Compuerta de Marea', role: 'Entrada opcional', detail: 'Desafío opcional tardío abierto desde el Depósito en Penumbra (10c).' },
+      { id: '11b', z: 'colector-mareas', x: 1020, y: 522, w: 94, h: 90, name: 'Ruedas de Cerámica', role: 'Reto 3 habilidades', detail: 'Bolsillos de agua, anguilas de conducto y sincronización de compuertas.' },
+      { id: '11c', z: 'colector-mareas', x: 1020, y: 420, w: 102, h: 88, name: 'Arena del Colector', role: 'Jefe opcional', detail: 'Draga de Mareas (jefe-colector-mareas).' },
+      { id: '11d', z: 'colector-mareas', x: 1020, y: 344, w: 82, h: 64, name: 'Válvula Auxiliar', role: 'Mejora de salud', detail: 'Alivio de presión auxiliar: recompensa con mejora permanente de salud.' },
+      { id: '11e', z: 'colector-mareas', x: 1020, y: 266, w: 68, h: 64, name: 'Conducto de Retorno', role: 'Ascensor → Refugio', detail: 'Conecta por el gran túnel de servicio horizontal directo hasta 3c.' },
+
+      // Z12 Cámara del Diapasón
+      { id: '12a', z: 'camara-diapason', x: 386, y: 646, w: 98, h: 42, name: 'Vestíbulo de Derivaciones', role: 'Check 4 estaciones', detail: 'Cuatro placas cerámicas que iluminan los canales reparados (4, 6, 8 y 10).' },
+      { id: '12b', z: 'camara-diapason', x: 326, y: 702, w: 170, h: 88, name: 'Arena del Gran Diapasón', role: 'Jefe final', detail: 'El Medidor (el-medidor). Sira divide el pulso para sostener un flujo compartido.' },
+      { id: '12c', z: 'camara-diapason', x: 244, y: 728, w: 68, h: 36, name: 'Galería de Retorno', role: 'Post-final', detail: 'Ruta segura de regreso al Refugio tras completar el desenlace.' }
+    ];
+
+    // Standard rectangular doorway corridors between rooms
+    const CORRIDORS = [
+      // Z1 -> Z2
+      { from: '1a', to: '1b', d: [[338, 74, 10, 12]] },
+      { from: '1b', to: '2a', d: [[374, 98, 14, 14]] },
+      // Z2
+      { from: '2a', to: '2b', d: [[374, 154, 14, 10]] },
+      { from: '2b', to: '2c', d: [[336, 186, 12, 12]] },
+      { from: '2b', to: '2d', d: [[374, 216, 14, 8]] },
+      // Z2 -> Z3
+      { from: '2d', to: '3a', d: [[374, 248, 14, 14]], oneway: true },
+      // Z3
+      { from: '3a', to: '3b', d: [[422, 278, 10, 12]] },
+      { from: '3b', to: '3c', d: [[524, 282, 10, 12]] },
+      // Z3 -> Z4
+      { from: '3a', to: '4a', d: [[332, 278, 16, 12]] },
+      // Z4
+      { from: '4a', to: '4b', d: [[226, 280, 10, 12]] },
+      { from: '4b', to: '4c', d: [[120, 284, 10, 12]] },
+      { from: '4b', to: '4d', d: [[172, 306, 14, 20]] },
+      { from: '4d', to: '4g', d: [[120, 344, 10, 12]] },
+      { from: '4d', to: '4e', d: [[226, 342, 10, 12]] },
+      { from: '4e', to: '4f', d: [[332, 338, 16, 12]] },
+      // Z4 -> Z5
+      { from: '4e', to: '5a', d: [[278, 372, 14, 24]] },
+      // Z5
+      { from: '5a', to: '5b', d: [[328, 408, 10, 12]] },
+      { from: '5b', to: '5c', d: [[406, 408, 10, 12]] },
+      { from: '5a', to: '5e', d: [[278, 432, 14, 12]] },
+      { from: '5e', to: '5d', d: [[328, 456, 10, 10]] },
+      { from: '5b', to: '5d', d: [[366, 436, 12, 10]] },
+      { from: '5c', to: '5d', d: [[432, 436, 12, 10]] },
+      // Z5 -> Z6
+      { from: '5c', to: '6a', d: [[452, 436, 14, 64]] },
+      // Z6
+      { from: '6a', to: '6b', d: [[404, 518, 12, 12]] },
+      { from: '6b', to: '6c', d: [[342, 550, 14, 10]] },
+      { from: '6c', to: '6d', d: [[390, 572, 10, 12]] },
+      { from: '6b', to: '6d', d: [[394, 550, 10, 10]] },
+      { from: '6d', to: '6e', d: [[502, 566, 10, 12]] },
+      // Z6 -> Z7
+      { from: '6e', to: '7a', d: [[590, 560, 14, 12]] },
+      // Z7
+      { from: '7a', to: '7b', d: [[762, 558, 12, 14]] },
+      { from: '7b', to: '7c', d: [[754, 478, 20, 12]] },
+      { from: '7b', to: '7d', d: [[794, 444, 14, 10]] },
+      { from: '7d', to: '7e', d: [[794, 300, 14, 12]] },
+      // Z7 -> Z8
+      { from: '7e', to: '8b', d: [[804, 236, 14, 20]] },
+      // Z8
+      { from: '8a', to: '8b', d: [[754, 208, 12, 12]] },
+      { from: '8b', to: '8c', d: [[778, 170, 14, 14]] },
+      { from: '8c', to: '8d', d: [[816, 140, 12, 12]] },
+      { from: '8b', to: '8e', d: [[868, 204, 12, 12]] },
+      { from: '8d', to: '8e', d: [[898, 168, 14, 18]] },
+      { from: '8e', to: '8f', d: [[956, 172, 14, 14]] },
+      // Z5 -> Z9 -> Z8 (optional loop)
+      { from: '5c', to: '9a', d: [[502, 396, 22, 12]] },
+      { from: '9a', to: '9b', d: [[586, 378, 8, 12]] },
+      { from: '9b', to: '9c', d: [[664, 372, 8, 12]] },
+      { from: '9c', to: '9d', d: [[692, 338, 12, 10]] },
+      { from: '9d', to: '8a', d: [[692, 240, 14, 34]] },
+      // Z8 -> Z10 (long dramatic vertical waterfall/shaft!)
+      { from: '8e', to: '10a', d: [[912, 236, 18, 326]] },
+      // Z10
+      { from: '10a', to: '10b', d: [[838, 608, 12, 16]] },
+      { from: '10a', to: '10c', d: [[896, 608, 14, 14]] },
+      { from: '10b', to: '10c', d: [[838, 642, 12, 12]] },
+      { from: '10b', to: '10d', d: [[712, 644, 12, 12]] },
+      { from: '10d', to: '10e', d: [[590, 650, 10, 12]] },
+      // Z10 -> Z11 (optional)
+      { from: '10c', to: '11a', d: [[956, 642, 22, 12]] },
+      // Z11
+      { from: '11a', to: '11b', d: [[1046, 612, 14, 12]] },
+      { from: '11b', to: '11c', d: [[1056, 508, 14, 14]] },
+      { from: '11c', to: '11d', d: [[1056, 408, 14, 12]] },
+      { from: '11d', to: '11e', d: [[1052, 330, 14, 14]] },
+      // Z10 -> Z12
+      { from: '10e', to: '12a', d: [[484, 658, 12, 12]] },
+      { from: '12a', to: '12b', d: [[422, 688, 16, 14]] },
+      { from: '12b', to: '12c', d: [[312, 740, 14, 12]] }
+    ];
+
+    // Shortcuts & Elevators (gold dashed overlays)
+    const SHORTCUTS = [
+      { id: 's-4-3', from: 'canal-campanas', to: 'refugio-mantenimiento', path: 'M 374 326 L 374 306', label: 'Atajo 4↔3' },
+      { id: 's-5-4', from: 'galeria-valvulas', to: 'canal-campanas', path: 'M 374 396 L 374 360', label: 'Atajo 5↔4' },
+      { id: 's-6-5', from: 'talleres-aire', to: 'galeria-valvulas', path: 'M 480 500 L 480 436', label: 'Ascensor 6↔5' },
+      { id: 's-7-6', from: 'torre-contrapesos', to: 'talleres-aire', path: 'M 604 566 L 590 566', label: 'Ascensor 7↔6' },
+      { id: 's-11-3', from: 'colector-mareas', to: 'refugio-mantenimiento', path: 'M 1020 288 L 938 288 L 938 308 L 580 308', label: 'Túnel-ascensor 11↔3 (tardío)' },
+      { id: 's-12-3', from: 'camara-diapason', to: 'refugio-mantenimiento', path: 'M 244 746 L 182 746 L 182 372', label: 'Retorno post-final 12→3' }
+    ];
+
+    // Ability gates
+    const GATES = [
+      { x: 285, y: 384, text: 'DASH', color: '#7ed8ff', zones: ['canal-campanas', 'galeria-valvulas'] },
+      { x: 597, y: 566, text: 'PRESIÓN', color: '#ffae73', zones: ['talleres-aire', 'torre-contrapesos'] },
+      { x: 754, y: 484, text: 'PRESIÓN', color: '#ffae73', zones: ['torre-contrapesos'] },
+      { x: 921, y: 540, text: 'PULSO', color: '#8ef0ab', zones: ['jardines-sal', 'cisternas-bajas'] },
+      { x: 489, y: 664, text: '4 EST.', color: '#f0d284', zones: ['cisternas-bajas', 'camara-diapason'] }
+    ];
+
+    // Icons on rooms
+    const ICONS = [
+      // Benches (4)
+      { x: 478, y: 296, kind: 'bench', z: 'refugio-mantenimiento', tip: 'Altar de descanso · Refugio' },
+      { x: 372, y: 416, kind: 'bench', z: 'galeria-valvulas', tip: 'Altar de descanso · Galería' },
+      { x: 769, y: 148, kind: 'bench', z: 'jardines-sal', tip: 'Altar de descanso · Jardines' },
+      { x: 783, y: 650, kind: 'bench', z: 'cisternas-bajas', tip: 'Altar de descanso · Cisternas' },
+      // Abilities (3 + 1 optional upgrade)
+      { x: 92, y: 296, kind: 'ability', z: 'canal-campanas', tip: 'Dash' },
+      { x: 348, y: 579, kind: 'ability', z: 'talleres-aire', tip: 'Descarga de presión' },
+      { x: 972, y: 148, kind: 'ability', z: 'jardines-sal', tip: 'Pulso a distancia' },
+      { x: 1061, y: 376, kind: 'upgrade', z: 'colector-mareas', tip: 'Mejora de salud' },
+      // Mandatory Guardians (4) + Final (1)
+      { x: 284, y: 348, kind: 'guardian', z: 'canal-campanas', tip: 'Guardián · Estación 1' },
+      { x: 451, y: 577, kind: 'guardian', z: 'talleres-aire', tip: 'Guardián · Estación 2' },
+      { x: 932, y: 211, kind: 'guardian', z: 'jardines-sal', tip: 'Guardián · Estación 3' },
+      { x: 656, y: 651, kind: 'guardian', z: 'cisternas-bajas', tip: 'Guardián · Estación 4' },
+      { x: 411, y: 746, kind: 'final', z: 'camara-diapason', tip: 'El Medidor · Jefe final' },
+      // Optional Bosses (4)
+      { x: 296, y: 193, kind: 'optional', z: 'escalinata-sal', tip: 'Jefe opcional · Escalinata' },
+      { x: 707, y: 483, kind: 'optional', z: 'torre-contrapesos', tip: 'Jefe opcional · Torre' },
+      { x: 708, y: 375, kind: 'optional', z: 'archivo-turnos', tip: 'Jefe opcional · Archivo' },
+      { x: 1071, y: 464, kind: 'optional', z: 'colector-mareas', tip: 'Jefe opcional · Colector' },
+      // NPCs (3)
+      { x: 274, y: 75, kind: 'npc', z: 'borde-blanco', tip: 'Mara' },
+      { x: 452, y: 283, kind: 'npc', z: 'refugio-mantenimiento', tip: 'Teren' },
+      { x: 754, y: 642, kind: 'npc', z: 'cisternas-bajas', tip: 'Narel' }
+    ];
+
+    // Critical route polyline
+    const CRITICAL_ROUTE = 'M 290 75 L 381 75 L 381 284 L 284 284 L 92 296 L 178 296 L 178 348 L 285 348 L 285 414 L 458 414 L 458 520 L 355 520 L 348 579 L 551 570 L 802 564 L 802 278 L 818 210 L 932 210 L 972 148 L 932 210 L 921 584 L 780 648 L 656 651 L 435 658 L 411 746';
+
+    // Conduits from the 4 stations into the Diapasón
+    const CONDUITS = [
+      { path: 'M 284 348 C 140 430, 140 700, 326 746', label: 'Estación 1 (Canal)' },
+      { path: 'M 451 577 C 451 620, 411 630, 411 702', label: 'Estación 2 (Talleres)' },
+      { path: 'M 932 211 C 950 520, 950 756, 496 756', label: 'Estación 3 (Jardines)' },
+      { path: 'M 656 651 C 610 735, 550 738, 496 738', label: 'Estación 4 (Cisternas)' }
+    ];
+
+    // Fog presets matching PanelMapaMundo2D discovery rules
+    const FOG_PRESETS = {
+      all: null,
+      start: ['borde-blanco', 'escalinata-sal', 'refugio-mantenimiento'],
+      dash: ['borde-blanco', 'escalinata-sal', 'refugio-mantenimiento', 'canal-campanas', 'galeria-valvulas'],
+      pressure: ['borde-blanco', 'escalinata-sal', 'refugio-mantenimiento', 'canal-campanas', 'galeria-valvulas', 'talleres-aire', 'torre-contrapesos', 'archivo-turnos'],
+      pulse: ZONES.map(z => z.id).filter(id => id !== 'colector-mareas')
+    };
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs = {}) => {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    };
+
+    const zoneMap = Object.fromEntries(ZONES.map(z => [z.id, z]));
+    const roomMap = Object.fromEntries(ROOMS.map(r => [r.id, r]));
+
+    // Build adjacency for frontier calculation
+    const adj = {};
+    ZONES.forEach(z => (adj[z.id] = new Set()));
+    const pairs = [
+      ['borde-blanco', 'escalinata-sal'], ['escalinata-sal', 'refugio-mantenimiento'],
+      ['refugio-mantenimiento', 'canal-campanas'], ['canal-campanas', 'galeria-valvulas'],
+      ['galeria-valvulas', 'talleres-aire'], ['talleres-aire', 'torre-contrapesos'],
+      ['torre-contrapesos', 'jardines-sal'], ['galeria-valvulas', 'archivo-turnos'],
+      ['archivo-turnos', 'jardines-sal'], ['jardines-sal', 'cisternas-bajas'],
+      ['cisternas-bajas', 'colector-mareas'], ['colector-mareas', 'refugio-mantenimiento'],
+      ['cisternas-bajas', 'camara-diapason']
+    ];
+    pairs.forEach(([a, b]) => { adj[a].add(b); adj[b].add(a); });
+
+    let state = {
+      selectedZone: 'refugio-mantenimiento',
+      selectedRoom: '3b',
+      fog: 'all',
+      showRoute: false,
+      showShortcuts: true,
+      showGates: true,
+      showIcons: true,
+      showConduits: false,
+      showLabels: true
+    };
+
+    function zoneVisibility(zoneId) {
+      const visitedList = FOG_PRESETS[state.fog];
+      if (!visitedList) return 'visited';
+      const set = new Set(visitedList);
+      if (set.has(zoneId)) return 'visited';
+      for (const n of adj[zoneId]) if (set.has(n)) return 'frontier';
+      return 'hidden';
+    }
+
+    function renderMap() {
+      const gCorr = document.getElementById('layer-corridors');
+      const gShort = document.getElementById('layer-shortcuts');
+      const gRooms = document.getElementById('layer-rooms');
+      const gRoute = document.getElementById('layer-route');
+      const gGates = document.getElementById('layer-gates');
+      const gIcons = document.getElementById('layer-icons');
+      const gLabels = document.getElementById('layer-labels');
+      const gCond = document.getElementById('layer-conduits');
+
+      [gCorr, gShort, gRooms, gRoute, gGates, gIcons, gLabels, gCond].forEach(g => (g.innerHTML = ''));
+
+      // Conduits
+      gCond.style.display = state.showConduits ? 'block' : 'none';
+      if (state.showConduits) {
+        CONDUITS.forEach(c => {
+          gCond.appendChild(el('path', {
+            d: c.path, fill: 'none', stroke: '#d6b462', 'stroke-width': 2.5,
+            'stroke-opacity': 0.78, class: 'dash-flow conduit-glow'
+          }));
+        });
+      }
+
+      // Corridors
+      CORRIDORS.forEach(c => {
+        const ra = roomMap[c.from], rb = roomMap[c.to];
+        const va = zoneVisibility(ra.z), vb = zoneVisibility(rb.z);
+        if (va === 'hidden' && vb === 'hidden') return;
+        const opacity = (va === 'visited' && vb === 'visited') ? 1 : 0.4;
+        const fill = (va === 'frontier' || vb === 'frontier') ? '#323942' : zoneMap[ra.z].fill;
+        const stroke = (va === 'frontier' || vb === 'frontier') ? '#596370' : zoneMap[ra.z].stroke;
+        c.d.forEach(([x, y, w, h]) => {
+          gCorr.appendChild(el('rect', { x, y, width: w, height: h, fill, stroke, 'stroke-width': 1, opacity }));
+        });
+        if (c.custom) {
+          gCorr.appendChild(el('path', { d: c.custom, fill: 'none', stroke: fill, 'stroke-width': 10, opacity }));
+        }
+      });
+
+      // Shortcuts
+      gShort.style.display = state.showShortcuts ? 'block' : 'none';
+      if (state.showShortcuts) {
+        SHORTCUTS.forEach(s => {
+          const va = zoneVisibility(s.from), vb = zoneVisibility(s.to);
+          if (va !== 'visited' && vb !== 'visited') return;
+          gShort.appendChild(el('path', {
+            d: s.path, fill: 'none', stroke: '#f0c46c', 'stroke-width': 2.2,
+            'stroke-dasharray': '5 4', opacity: (va === 'visited' && vb === 'visited') ? 0.9 : 0.4,
+            'marker-end': 'url(#arrow-gold)'
+          }));
+        });
+      }
+
+      // Rooms
+      ROOMS.forEach(r => {
+        const vis = zoneVisibility(r.z);
+        if (vis === 'hidden') return;
+        const z = zoneMap[r.z];
+        const isSel = r.id === state.selectedRoom;
+        const isZoneSel = r.z === state.selectedZone;
+        const rect = el('rect', {
+          x: r.x, y: r.y, width: r.w, height: r.h, rx: 3, ry: 3,
+          fill: vis === 'frontier' ? '#252b34' : z.fill,
+          stroke: vis === 'frontier' ? '#586270' : z.stroke,
+          'stroke-width': isSel ? 2.6 : isZoneSel ? 2 : 1.35,
+          class: `room-shape ${isSel ? 'room-selected' : ''} ${vis === 'frontier' ? 'zone-frontier' : ''}`
+        });
+        const t = el('title');
+        t.textContent = vis === 'frontier' ? `${z.name} (sin explorar)` : `${r.name} — ${z.name}`;
+        rect.appendChild(t);
+        rect.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.selectedZone = r.z;
+          state.selectedRoom = r.id;
+          renderMap();
+          renderInspector();
+          renderZonesList();
+        });
+        gRooms.appendChild(rect);
+
+        // Subtle interior architectural lines to evoke room structure
+        if (vis === 'visited' && r.w >= 70 && r.h >= 38) {
+          gRooms.appendChild(el('line', {
+            x1: r.x + 8, y1: r.y + r.h - 9, x2: r.x + r.w - 8, y2: r.y + r.h - 9,
+            stroke: '#000000', 'stroke-opacity': 0.25, 'stroke-width': 2, 'pointer-events': 'none'
+          }));
+        }
+      });
+
+      // Route
+      gRoute.style.display = state.showRoute ? 'block' : 'none';
+      if (state.showRoute) {
+        gRoute.appendChild(el('path', {
+          d: CRITICAL_ROUTE, fill: 'none', stroke: '#ffe484', 'stroke-width': 2.6,
+          class: 'dash-flow', opacity: 0.92, 'marker-end': 'url(#arrow-route)'
+        }));
+      }
+
+      // Gates
+      gGates.style.display = state.showGates ? 'block' : 'none';
+      if (state.showGates) {
+        GATES.forEach(g => {
+          if (g.zones.every(zid => zoneVisibility(zid) === 'hidden')) return;
+          const bw = g.text.length * 6.4 + 10;
+          gGates.appendChild(el('rect', {
+            x: g.x - bw / 2, y: g.y - 8, width: bw, height: 15, rx: 3,
+            fill: '#0b0f16', stroke: g.color, 'stroke-width': 1.1, 'pointer-events': 'none'
+          }));
+          const tx = el('text', {
+            x: g.x, y: g.y + 3, 'text-anchor': 'middle', fill: g.color,
+            'font-size': 9.5, 'font-weight': 700, 'letter-spacing': 0.5, 'pointer-events': 'none'
+          });
+          tx.textContent = g.text;
+          gGates.appendChild(tx);
+        });
+      }
+
+      // Icons
+      gIcons.style.display = state.showIcons ? 'block' : 'none';
+      if (state.showIcons) {
+        ICONS.forEach(ic => {
+          if (zoneVisibility(ic.z) !== 'visited') return;
+          const grp = el('g', { 'pointer-events': 'none' });
+          if (ic.kind === 'bench') {
+            grp.appendChild(el('rect', { x: ic.x - 6, y: ic.y - 3, width: 12, height: 6, rx: 1.5, fill: '#80e0a7', stroke: '#0c2416', 'stroke-width': 1.1 }));
+          } else if (ic.kind === 'ability') {
+            grp.appendChild(el('polygon', { points: `${ic.x},${ic.y - 7} ${ic.x + 7},${ic.y} ${ic.x},${ic.y + 7} ${ic.x - 7},${ic.y}`, fill: '#7ed8ff', stroke: '#092230', 'stroke-width': 1.2 }));
+          } else if (ic.kind === 'upgrade') {
+            grp.appendChild(el('polygon', { points: `${ic.x},${ic.y - 7} ${ic.x + 6},${ic.y} ${ic.x},${ic.y + 7} ${ic.x - 6},${ic.y}`, fill: '#ff8da1', stroke: '#2d0b12', 'stroke-width': 1.2 }));
+          } else if (ic.kind === 'guardian' || ic.kind === 'final') {
+            const r = ic.kind === 'final' ? 11 : 7;
+            if (ic.kind === 'final') {
+              grp.appendChild(el('circle', { cx: ic.x, cy: ic.y, r: r + 5, fill: 'none', stroke: '#f0d284', 'stroke-width': 1.4, class: 'pulse-ring' }));
+            }
+            grp.appendChild(el('circle', { cx: ic.x, cy: ic.y, r, fill: ic.kind === 'final' ? '#ffe08a' : '#f06b6b', stroke: '#240b0b', 'stroke-width': 1.5 }));
+          } else if (ic.kind === 'optional') {
+            grp.appendChild(el('circle', { cx: ic.x, cy: ic.y, r: 6, fill: '#d9a659', stroke: '#2a1a05', 'stroke-width': 1.4 }));
+          } else if (ic.kind === 'npc') {
+            grp.appendChild(el('circle', { cx: ic.x, cy: ic.y, r: 4, fill: '#ffffff', stroke: '#10151f', 'stroke-width': 1.2 }));
+          }
+          gIcons.appendChild(grp);
+        });
+      }
+
+      // Labels
+      gLabels.style.display = state.showLabels ? 'block' : 'none';
+      if (state.showLabels) {
+        ZONES.forEach(z => {
+          const vis = zoneVisibility(z.id);
+          if (vis === 'hidden') return;
+          const tx = el('text', {
+            x: z.labelPos[0], y: z.labelPos[1], 'text-anchor': 'middle',
+            fill: vis === 'frontier' ? '#7b8798' : '#e8edf5',
+            'font-size': 11, 'font-weight': 600, 'letter-spacing': 0.3,
+            stroke: '#080a0e', 'stroke-width': 3.5, 'paint-order': 'stroke',
+            'pointer-events': 'none'
+          });
+          tx.textContent = vis === 'frontier' ? `? · ${z.name}` : `${z.num}. ${z.name}`;
+          gLabels.appendChild(tx);
+        });
+      }
+    }
+
+    function renderInspector() {
+      const box = document.getElementById('panel-inspector');
+      const z = zoneMap[state.selectedZone];
+      const r = roomMap[state.selectedRoom];
+      const zoneRooms = ROOMS.filter(item => item.z === z.id);
+      if (!z) return;
+
+      const bossBadge = z.boss
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${z.boss.kind === 'opcional' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${z.boss.name}</span>`
+        : '<span class="text-[var(--muted-foreground)]">Sin jefe</span>';
+
+      box.innerHTML = `
+        <div class="space-y-1.5 pb-3 border-b border-[var(--border)]">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-sm border shrink-0" style="background:${z.fill};border-color:${z.stroke}"></span>
+            <h2 class="text-sm font-semibold">${z.num}. ${z.name}</h2>
+            <span class="ml-auto text-[11px] px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${z.type}</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${z.desc}</p>
+        </div>
+
+        ${r ? `
+        <div class="p-2.5 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold">Sala ${r.id.toUpperCase()}: ${r.name}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">${r.role}</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">${r.detail}</p>
+        </div>` : ''}
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2 rounded-md border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[11px] text-[var(--muted-foreground)]">Habilidad / Mejora</div>
+            <div class="font-medium mt-0.5">${z.ability || '—'}</div>
+          </div>
+          <div class="p-2 rounded-md border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[11px] text-[var(--muted-foreground)]">Altar / NPC</div>
+            <div class="font-medium mt-0.5">${[z.bench ? 'Altar' : null, z.npc].filter(Boolean).join(' · ') || '—'}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[11px] font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Jefe</div>
+          <div>${bossBadge}</div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Salas en esta zona (${zoneRooms.length})</div>
+          <div class="space-y-1">
+            ${zoneRooms.map(item => `
+              <button data-room-pick="${item.id}" class="w-full text-left px-2.5 py-1.5 rounded-md border transition ${item.id === state.selectedRoom ? 'border-[var(--primary)] bg-[var(--primary)]/10' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/60'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium">${item.id.toUpperCase()} · ${item.name}</span>
+                  <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">${item.role}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[11px] font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Conexiones</div>
+          <ul class="space-y-1 text-[var(--muted-foreground)]">
+            ${z.connections.map(c => `<li class="flex items-center gap-1.5"><span class="text-[var(--primary)]">→</span><span>${c}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      box.querySelectorAll('[data-room-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedRoom = btn.dataset.roomPick;
+          renderMap();
+          renderInspector();
+        });
+      });
+    }
+
+    function renderZonesList() {
+      const box = document.getElementById('panel-zones');
+      box.innerHTML = ZONES.map(z => {
+        const count = ROOMS.filter(r => r.z === z.id).length;
+        const active = z.id === state.selectedZone;
+        return `
+          <button data-zone-pick="${z.id}" class="w-full text-left px-2.5 py-2 rounded-md border flex items-center gap-2 transition ${active ? 'border-[var(--primary)] bg-[var(--primary)]/10' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/60'}">
+            <span class="w-3 h-3 rounded-sm border shrink-0" style="background:${z.fill};border-color:${z.stroke}"></span>
+            <div class="min-w-0 flex-1">
+              <div class="font-medium truncate">${z.num}. ${z.name}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">${count} salas${z.ability ? ' · ' + z.ability : ''}${z.boss ? ' · Jefe' : ''}</div>
+            </div>
+            <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">${z.type}</span>
+          </button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-zone-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const zid = btn.dataset.zonePick;
+          state.selectedZone = zid;
+          const first = ROOMS.find(r => r.z === zid);
+          state.selectedRoom = first ? first.id : null;
+          renderMap();
+          renderInspector();
+          renderZonesList();
+          switchTab('inspector');
+        });
+      });
+    }
+
+    // Tabs
+    function switchTab(name) {
+      ['inspector', 'zones', 'unity'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle('border-[var(--primary)]', t === name);
+        btn.classList.toggle('text-[var(--foreground)]', t === name);
+        btn.classList.toggle('border-transparent', t !== name);
+        btn.classList.toggle('text-[var(--muted-foreground)]', t !== name);
+      });
+    }
+    document.getElementById('tab-inspector').addEventListener('click', () => switchTab('inspector'));
+    document.getElementById('tab-zones').addEventListener('click', () => switchTab('zones'));
+    document.getElementById('tab-unity').addEventListener('click', () => switchTab('unity'));
+
+    // Layer toggles
+    const toggleMap = [
+      ['btn-route', 'showRoute'],
+      ['btn-shortcuts', 'showShortcuts'],
+      ['btn-gates', 'showGates'],
+      ['btn-icons', 'showIcons'],
+      ['btn-conduits', 'showConduits'],
+      ['btn-labels', 'showLabels']
+    ];
+    toggleMap.forEach(([id, key]) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener('click', () => {
+        state[key] = !state[key];
+        btn.dataset.active = String(state[key]);
+        renderMap();
+      });
+    });
+
+    // Fog buttons
+    document.querySelectorAll('#fog-controls button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fog = btn.dataset.fog;
+        document.querySelectorAll('#fog-controls button').forEach(b => (b.dataset.active = String(b === btn)));
+        renderMap();
+      });
+    });
+
+    // Export Rects snippet
+    document.getElementById('btn-export-rects').addEventListener('click', async () => {
+      const lines = ZONES.map(z => `// ${z.num}. ${z.name}\nRect = ${z.unityRect}; // Id = "${z.id}"`).join('\n');
+      try {
+        await navigator.clipboard.writeText(lines);
+        const fb = document.getElementById('copy-feedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 2000);
+      } catch (_) {}
+    });
+
+    // Pan & Zoom
+    const viewport = document.getElementById('viewport');
+    const pz = document.getElementById('pan-zoom');
+    const zoomLabel = document.getElementById('zoom-label');
+    let cam = { x: 0, y: 0, s: 1 };
+    let dragging = false, lastX = 0, lastY = 0;
+
+    function applyCam() {
+      pz.setAttribute('transform', `translate(${cam.x} ${cam.y}) scale(${cam.s})`);
+      zoomLabel.textContent = `${Math.round(cam.s * 100)}%`;
+    }
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      viewport.classList.add('grabbing');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const rect = viewport.getBoundingClientRect();
+      const k = 1200 / rect.width;
+      cam.x += (e.clientX - lastX) * k;
+      cam.y += (e.clientY - lastY) * k;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      applyCam();
+    });
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+      viewport.classList.remove('grabbing');
+    });
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      cam.s = Math.max(0.65, Math.min(3.2, cam.s * factor));
+      applyCam();
+    }, { passive: false });
+
+    document.getElementById('zoom-in').addEventListener('click', () => { cam.s = Math.min(3.2, cam.s * 1.2); applyCam(); });
+    document.getElementById('zoom-out').addEventListener('click', () => { cam.s = Math.max(0.65, cam.s / 1.2); applyCam(); });
+    document.getElementById('zoom-reset').addEventListener('click', () => { cam = { x: 0, y: 0, s: 1 }; applyCam(); });
+
+    // Initial render
+    renderMap();
+    renderInspector();
+    renderZonesList();
+  </script>
+</body>
+</html>

@@ -97,9 +97,10 @@ El mapa dejó de ser solo documento: es un grafo de datos del proyecto.
 
 - **Zonas:** doce assets `DefinicionZona2D` en `Assets/MapaMundo/Zonas/`. Cada uno guarda identificador, escena, rectángulo del mapa, color, requisito de habilidad, jefe y conexiones.
 - **Grafo:** `Assets/MapaMundo/Resources/MapaMundo.asset` (`MapaMundo2D`), que agrupa las zonas y la zona inicial.
-- **Regenerar:** menú *Metroidvania → Generar mapa del mundo (12 zonas)*. Es idempotente: reescribe los assets existentes sin duplicarlos.
-- **Validar:** menú *Demo → Validar mapa del mundo*. Comprueba identificadores únicos, conexiones recíprocas, alcance desde la zona inicial, reparto de jefes, escenas en Build Settings y solapes de disposición.
+- **Salas:** `Assets/MapaMundo/Resources/MapaNacaralLayout.json` conserva el trazado del HTML: 54 salas, 59 corredores, atajos, bloqueos y marcadores. `PanelMapaMundo2D` lo dibuja con niebla de exploración y controles para alternar capas.
+- **Regenerar:** primero crea Canal desde *Demo → Generar zona: Canal de las Campanas*; después usa *Metroidvania → Generar mapa del mundo (12 zonas)*. Este último es idempotente y reescribe los assets existentes sin duplicarlos.
+- **Validar:** menú *Demo → Validar mapa del mundo*. Comprueba el grafo, las 54 salas y 59 corredores, el reparto de jefes, las escenas en Build Settings y los solapes de disposición.
 - **Tiempo de ejecución:** `ServicioMapaMundo2D` resuelve zona actual, zonas descubiertas, frontera y acceso. El descubrimiento se guarda en `ProgresoPartida2D`, junto al resto de la partida.
-- **Mapa navegable:** `PanelMapaMundo2D` dibuja solo lo conocido. Una zona visitada muestra su color; una zona que toca otra visitada aparece como silueta apagada; el resto no existe en pantalla.
+- **Mapa navegable:** `PanelMapaMundo2D` dibuja salas y corredores solo para zonas conocidas o fronterizas. Las salas visitadas son seleccionables; el resto no se revela.
 
-Escenas construidas hoy: **Canal de las Campanas** y **Colector de Mareas** (reutiliza `Assets/Scenes/AcueductoNiebla.unity`). El resto de zonas está definido como datos y el validador las marca como aviso, no como error.
+La escena **Canal de las Campanas** se crea desde *Demo → Generar zona: Canal de las Campanas*. El generador conserva los PNG existentes, comprueba los sprites requeridos y pide guardar la escena abierta antes de cambiarla. Si encuentra punteros de Git LFS en lugar de PNG reales, se detiene antes de modificar la escena e indica cómo recuperar los archivos. **Colector de Mareas** reutiliza `Assets/Scenes/AcueductoNiebla.unity`; las zonas sin escena propia se mantienen como datos y el validador las marca como aviso, no como error.
